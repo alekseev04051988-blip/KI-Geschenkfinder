@@ -45,7 +45,11 @@
     },
     {
       "source": "/impressum",
-      "destination": "/impressum.html"
+      "destination": "/api/impressum"
+    },
+    {
+      "source": "/impressum.html",
+      "destination": "/api/impressum"
     },
     {
       "source": "/datenschutz",
