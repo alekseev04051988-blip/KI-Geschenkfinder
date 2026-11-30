@@ -390,11 +390,24 @@ function hashUnit(str) {
 
 function buildAmazonUrl(query, minPrice, maxPrice) {
   const cleanQ = String(query || 'Geschenkidee').replace(/bestseller/gi, '').trim();
+  const minNum = Number(minPrice) || 0;
+  const maxNum = Number(maxPrice) || 0;
+  const rhParts = ['p_72:419117031'];
+
+  if (maxNum > 0) {
+    const maxCents = Math.round(maxNum * 100);
+    const avgBudget = minNum > 0 ? (minNum + maxNum) / 2 : maxNum;
+    if (avgBudget > 50 && minNum >= 20) {
+      const softMinCents = Math.round(Math.max(10, Math.round(minNum * 0.4)) * 100);
+      rhParts.push(`p_36:${softMinCents}-${maxCents}`);
+    } else {
+      rhParts.push(`p_36:-${maxCents}`);
+    }
+  }
+
   const params = new URLSearchParams({
     k: cleanQ,
-    'low-price': String(minPrice),
-    'high-price': String(maxPrice),
-    rh: 'p_72:419117031',
+    rh: rhParts.join(','),
     tag: AFFILIATE_TAG
   });
   return `https://www.amazon.de/s?${params.toString()}`;
@@ -981,11 +994,22 @@ function renderGuideHtml(page, items, dayKey) {
 
       function amzUrl(q) {
         var cleanQ = String(q || 'Geschenkidee').replace(/bestseller/gi, '').trim();
+        var minNum = Number(CFG.minPrice) || 0;
+        var maxNum = Number(CFG.maxPrice) || 0;
+        var rhParts = ['p_72:419117031'];
+        if (maxNum > 0) {
+          var maxCents = Math.round(maxNum * 100);
+          var avgBudget = minNum > 0 ? (minNum + maxNum) / 2 : maxNum;
+          if (avgBudget > 50 && minNum >= 20) {
+            var softMinCents = Math.round(Math.max(10, Math.round(minNum * 0.4)) * 100);
+            rhParts.push('p_36:' + softMinCents + '-' + maxCents);
+          } else {
+            rhParts.push('p_36:-' + maxCents);
+          }
+        }
         var p = new URLSearchParams({
           k: cleanQ,
-          'low-price': String(CFG.minPrice),
-          'high-price': String(CFG.maxPrice),
-          rh: 'p_72:419117031',
+          rh: rhParts.join(','),
           tag: CFG.tag
         });
         return 'https://www.amazon.de/s?' + p.toString();
