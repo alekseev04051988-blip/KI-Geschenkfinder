@@ -94,6 +94,8 @@
       --accent: #7c3aed;
       --accent-2: #ec4899;
       --accent-soft: rgba(124, 58, 237, 0.11);
+      --danger: #e11d48;
+      --danger-soft: rgba(225, 29, 72, 0.11);
       --ok: #10b981;
       --amz: #ff9900;
       --amz-text: #111827;
@@ -114,6 +116,8 @@
       --accent: #8b5cf6;
       --accent-2: #f472b6;
       --accent-soft: rgba(139, 92, 246, 0.18);
+      --danger: #fb7185;
+      --danger-soft: rgba(251, 113, 133, 0.16);
       --shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
     }
     @media (prefers-color-scheme: dark) {
@@ -127,6 +131,8 @@
         --accent: #8b5cf6;
         --accent-2: #f472b6;
         --accent-soft: rgba(139, 92, 246, 0.18);
+        --danger: #fb7185;
+        --danger-soft: rgba(251, 113, 133, 0.16);
         --shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
       }
     }
@@ -303,6 +309,7 @@
     }
     .sec-title { font-weight: 800; font-size: 0.96rem; display: flex; align-items: center; gap: 7px; }
     .sec-hint { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .sec-divider { height: 1px; background: var(--border); margin: 16px 0 14px; }
 
     /* Chips & Segmented */
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -318,6 +325,17 @@
     .chip.active {
       background: var(--accent-soft); border-color: var(--accent);
       color: var(--accent); box-shadow: 0 4px 12px rgba(124,58,237,0.14);
+    }
+    .chip.anti {
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      border-radius: 11px;
+    }
+    .chip.anti.active {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.14);
     }
     .mini-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .mini-chip {
@@ -397,6 +415,7 @@
       display: none; align-items: center; justify-content: center; padding: 14px;
     }
     .overlay.open { display: flex; }
+    .overlay.sub-modal { z-index: 130; }
     .modal {
       width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto;
       background: var(--surface); border: 1px solid var(--border);
@@ -453,6 +472,10 @@
       font-size: 0.75rem; font-weight: 700; padding: 4px 10px;
       border-radius: 999px; background: var(--surface-2); color: var(--muted);
     }
+    .ptag.anti-tag {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
     .gift-list { display: grid; gap: 12px; }
     .gift-card {
       border: 1px solid var(--border); background: var(--surface-2);
@@ -494,8 +517,30 @@
       display: grid; place-items: center;
     }
     .act-btn.faved { background: rgba(236, 72, 153, 0.16); border-color: var(--accent-2); }
+    .gift-sub-actions {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .sub-pill-btn {
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); border-radius: 10px; padding: 6px 10px;
+      font-size: 0.76rem; font-weight: 700; font-family: inherit;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      transition: border-color .15s, color .15s, transform .15s;
+    }
+    .sub-pill-btn:active { transform: scale(0.96); }
+    .sub-pill-btn:hover { border-color: var(--accent); color: var(--accent); }
 
-    /* Result Footer & Live AI Box */
+    /* Refine Chips & Result Footer & Live AI Box */
+    .refine-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .refine-chip {
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+      background: var(--surface); color: var(--text);
+      border-radius: 999px; padding: 6px 11px;
+      font-size: 0.77rem; font-weight: 700; font-family: inherit; cursor: pointer;
+      transition: transform .15s, border-color .15s;
+    }
+    .refine-chip:active { transform: scale(0.96); }
+    .refine-chip:hover { border-color: var(--accent); color: var(--accent); }
     .res-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
     .sec-btn {
       border: 1.5px solid var(--border); background: var(--surface-2);
@@ -514,6 +559,40 @@
       color: #fff; font-weight: 800; font-size: 0.86rem; cursor: pointer;
     }
     .ai-status { font-size: 0.78rem; color: var(--muted); margin-top: 7px; }
+
+    /* Greeting Card Modal */
+    .cardmsg-lang-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .cardmsg-gift-lbl {
+      font-size: 0.82rem; font-weight: 700; color: var(--muted);
+    }
+    .cardmsg-langs { display: inline-flex; gap: 5px; }
+    .cardmsg-lang-btn {
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); border-radius: 9px; padding: 4px 9px;
+      font-size: 0.76rem; font-weight: 800; cursor: pointer;
+    }
+    .cardmsg-lang-btn.active {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+    }
+    .cardmsg-list { display: grid; gap: 10px; }
+    .cardmsg-item {
+      border: 1px solid var(--border); background: var(--surface-2);
+      border-radius: 16px; padding: 13px; display: grid; gap: 8px;
+    }
+    .cardmsg-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .cardmsg-tone {
+      font-size: 0.75rem; font-weight: 800; color: var(--accent);
+      background: var(--accent-soft); padding: 3px 9px; border-radius: 999px;
+    }
+    .cardmsg-text {
+      margin: 0; font-size: 0.88rem; color: var(--text); line-height: 1.5; white-space: pre-line;
+    }
+    .cardmsg-btns { display: flex; gap: 6px; }
 
     /* SEO Collapsible Guides & FAQ */
     .seo-acc { display: grid; gap: 8px; margin: 14px 0 6px; }
@@ -671,13 +750,20 @@
         <div class="chips" id="occ-group"></div>
       </section>
 
-      <!-- Hobbies -->
+      <!-- Hobbies & Anti-filters -->
       <section class="card">
         <div class="sec-head">
           <div class="sec-title">🎯 <span id="t-hob">Hobbys & Interessen</span></div>
           <div class="sec-hint" id="t-hob-hint">Optional, mehrfach wählbar</div>
         </div>
         <div class="chips" id="hob-group"></div>
+
+        <div class="sec-divider"></div>
+        <div class="sec-head" style="margin-bottom:10px">
+          <div class="sec-title">🚫 <span id="t-anti">Was auf keinen Fall?</span></div>
+          <div class="sec-hint" id="t-anti-hint">Optional</div>
+        </div>
+        <div class="chips" id="anti-group"></div>
       </section>
 
       <!-- Budget & AI Hint -->
@@ -785,6 +871,7 @@
 
         <div class="ai-box">
           <div class="ai-box-title" id="t-aibox">✨ Noch spezieller? Direkt die Live-KI fragen:</div>
+          <div class="refine-chips" id="refine-chips"></div>
           <div class="ai-row">
             <input type="text" class="hint-input" id="modal-ai-input" maxlength="160" placeholder="z.B. mag Angeln, Sauna & scharfe Saucen..." />
             <button class="ai-go" id="btn-live-ai">KI ✨</button>
@@ -807,6 +894,25 @@
         <button class="sec-btn" id="btn-fav-share"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span id="t-share-list">Liste teilen</span></button>
         <button class="sec-btn" id="btn-fav-clear">🗑️ <span id="t-clear">Leeren</span></button>
       </div>
+    </div>
+  </div>
+
+  <!-- Greeting Card Messages Modal -->
+  <div class="overlay sub-modal" id="modal-cardmsg">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="t-card-title">✉️ Text für die Grußkarte</div>
+        <button class="close-btn" data-close="modal-cardmsg">✕</button>
+      </div>
+      <div class="cardmsg-lang-bar">
+        <div class="cardmsg-gift-lbl" id="cardmsg-gift-lbl"></div>
+        <div class="cardmsg-langs" id="cardmsg-langs">
+          <button class="cardmsg-lang-btn" data-cardlang="de">DE</button>
+          <button class="cardmsg-lang-btn" data-cardlang="ru">RU</button>
+          <button class="cardmsg-lang-btn" data-cardlang="en">EN</button>
+        </div>
+      </div>
+      <div class="cardmsg-list" id="cardmsg-list"></div>
     </div>
   </div>
 
@@ -835,9 +941,42 @@
 
     const FALLBACK_GIFTS = [{"id": "kid01", "emoji": "🧲", "gender": "all", "minAge": 3, "maxAge": 10, "price": 28, "adultOnly": false, "relations": ["child", "sibling", "friend"], "occasions": ["birthday", "christmas", "justbecause"], "hobbies": ["diy", "cozy"], "query": "Magnetbausteine Kinder Lernspielzeug", "title": {"de": "Magnetbausteine Kreativ-Set", "ru": "Набор магнитного конструктора", "en": "Magnetic Building Tiles Set"}, "reason": {"de": "Fördert räumliches Denken und beschäftigt Kinder stundenlang kreativ.", "ru": "Развивает пространственное мышление и увлекает ребёнка на часы.", "en": "Boosts spatial thinking and keeps kids creatively engaged for hours."}}, {"id": "kid02", "emoji": "🌌", "gender": "all", "minAge": 3, "maxAge": 14, "price": 22, "adultOnly": false, "relations": ["child", "sibling", "friend"], "occasions": ["birthday", "christmas", "justbecause"], "hobbies": ["cozy", "tech"], "query": "Sternenhimmel Projektor Nachtlicht Kinder", "title": {"de": "Galaxie-Nachtlicht Projektor", "ru": "Ночник-проектор звёздного неба", "en": "Galaxy Star Nightlight Projector"}, "reason": {"de": "Verwandelt das Kinderzimmer abends in einen magischen Sternenhimmel.", "ru": "Превращает детскую комнату вечером в волшебное звёздное небо.", "en": "Turns the bedroom ceiling into a soothing starry galaxy at night."}}, {"id": "teen01", "emoji": "🌈", "gender": "all", "minAge": 12, "maxAge": 22, "price": 22, "adultOnly": false, "relations": ["child", "sibling", "friend"], "occasions": ["birthday", "christmas", "justbecause"], "hobbies": ["tech", "cozy", "gaming"], "query": "LED Strip RGBIC App Steuerung Zimmer", "title": {"de": "Smarte RGBIC LED-Lichterkette", "ru": "Умная адресная LED-лента в комнату", "en": "Smart RGBIC LED Strip Lights"}, "reason": {"de": "Reagiert auf Musik und verleiht dem Zimmer sofort modernen Vibe.", "ru": "Реагирует на музыку и мгновенно преображает комнату.", "en": "Syncs to music and instantly upgrades room ambiance."}}, {"id": "teen05", "emoji": "🔋", "gender": "all", "minAge": 13, "maxAge": 60, "price": 29, "adultOnly": false, "relations": ["child", "sibling", "friend", "partner", "colleague"], "occasions": ["birthday", "christmas", "justbecause"], "hobbies": ["tech", "travel"], "query": "Mini Powerbank USB C Schnellladen 10000mAh", "title": {"de": "Kompakte Schnelllade-Powerbank", "ru": "Компактный пауэрбанк с быстрой зарядкой", "en": "Compact Fast-Charge Power Bank"}, "reason": {"de": "Passt in jede Jackentasche und rettet zuverlässig vor leerem Akku.", "ru": "Помещается в карман и всегда спасает от севшего телефона.", "en": "Fits any pocket and rescues low batteries on the go."}}, {"id": "auto01", "emoji": "💨", "gender": "all", "minAge": 18, "maxAge": 70, "price": 49, "adultOnly": false, "relations": ["partner", "friend", "parents", "sibling", "colleague", "grandparents"], "occasions": ["birthday", "christmas", "justbecause"], "hobbies": ["auto", "tech", "diy"], "query": "Akku Luftpumpe Auto Kompressor Digital", "title": {"de": "Digitaler Akku-Minikompressor", "ru": "Портативный электронасос-компрессор", "en": "Cordless Digital Tire Inflator"}, "reason": {"de": "Prüft und füllt Auto-, Fahrrad- und Rollerreifen in Sekunden auf.", "ru": "Подкачивает колёса авто, велосипеда и самоката за секунды без проводов.", "en": "Checks and inflates car, bike, and scooter tires effortlessly."}}];
 
+    const ANTI_RULES = {
+      no_alcohol: {
+        words: ['alkohol', 'wein', 'whisky', 'whiskey', 'gin', 'bier', 'prosecco', 'sekt', 'rum', 'likör', 'schnaps', 'cocktail', 'flachmann', 'barset', 'алкоголь', 'вино', 'виски', 'пиво', 'джин', 'коктейль'],
+        ai: 'kein Alkohol, kein Wein, keine Spirituosen oder Bar-Zubehör'
+      },
+      no_mugs: {
+        words: ['tasse', 'becher', 'thermobecher', 'mug', 'deko', 'figur', 'skulptur', 'staubfänger', 'сувенир', 'кружк', 'статуэт'],
+        ai: 'keine Tassen, Becher oder Deko-Staubfänger'
+      },
+      no_sweets: {
+        words: ['schoko', 'praline', 'süß', 'nasch', 'bonbon', 'gummibär', 'marzipan', 'lebkuchen', 'шоколад', 'слад', 'конфет'],
+        ai: 'keine Süßigkeiten, Schokolade oder Pralinen'
+      },
+      small_space: {
+        words: ['koffer', 'decke', 'kissen', 'regal', 'stuhl', 'hängematte', 'grill', 'groß', 'чемодан', 'плед', 'больш'],
+        ai: 'nur kompakte, platzsparende Ideen (wenig Platz in der Wohnung)'
+      },
+      no_cosmetics: {
+        words: ['parfüm', 'duft', 'creme', 'kosmetik', 'seife', 'badebombe', 'badesalz', 'lotion', 'duschgel', 'косметик', 'парфюм', 'крем', 'мыл'],
+        ai: 'keine Kosmetik, Pflegeprodukte, Badezusätze oder Parfüm'
+      }
+    };
+
+    const REFINE_PROMPTS = {
+      cheaper: 'etwas günstiger und preisbewusster im unteren Bereich des Budgets',
+      original: 'besonders originell, kreativ und überraschend — keine Standard-Ideen',
+      experience: 'Erlebnis, gemeinsame Zeit, Spiel oder Genuss-Moment statt klassischer Technik',
+      funny: 'mit sympathischem Humor und Witz, aber trotzdem wirklich nützlich'
+    };
+
     let GIFTS_DB = [...FALLBACK_GIFTS];
     let recentlyShown = new Set();
+    let currentPicks = [];
     let currentLang = detectInitialLang();
+    let activeCardGiftTitle = '';
+    let activeCardLang = 'de';
 
     const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -860,6 +999,7 @@
       relation: 'friend',
       occasion: 'birthday',
       hobbies: new Set(),
+      anti: new Set(),
       budget: 35,
       tolerance: 0.20,
       prompt: ''
@@ -913,6 +1053,150 @@
       }
     };
 
+    const CARD_TEMPLATES = {
+      de: {
+        tones: ['❤️ Herzlich', '😄 Mit Humor', '✨ Stilvoll & kurz'],
+        copy: 'Kopieren',
+        share: 'Teilen',
+        occ: {
+          birthday: [
+            (g) => `Alles Liebe zum Geburtstag! Ich wünsche dir Gesundheit, tolle Momente und ganz viel Freude mit dieser kleinen Überraschung (${g}).`,
+            (g) => `Happy Birthday! Keine Sorge, du wirst nicht älter, sondern nur noch besser — und mit dieser Kleinigkeit (${g}) noch ein Stück entspannter.`,
+            (g) => `Herzlichen Glückwunsch zum Geburtstag und alles Gute für das neue Lebensjahr! Viel Freude beim Auspacken.`
+          ],
+          christmas: [
+            (g) => `Frohe Weihnachten und besinnliche Feiertage! Möge dir diese kleine Aufmerksamkeit (${g}) in der Winterzeit viel Freude schenken.`,
+            (g) => `Ho, ho, ho! Der Weihnachtsmann meinte, du warst dieses Jahr brav genug für ein echtes Upgrade (${g}). Schöne Feiertage!`,
+            (g) => `Frohe Weihnachten, erholsame Tage im Kreise deiner Liebsten und einen wunderbaren Start ins neue Jahr!`
+          ],
+          newyear: [
+            (g) => `Frohes neues Jahr! Ich wünsche dir einen fantastischen Start, viel Gesundheit und jede Menge schöne Momente.`,
+            (g) => `Guten Rutsch! Mögen die guten Vorsätze mindestens bis Februar halten — und dir diese Kleinigkeit (${g}) das ganze Jahr Freude machen.`,
+            (g) => `Alles Gute, Glück und Erfolg für das neue Jahr! Schön, dass es dich gibt.`
+          ],
+          wichteln: [
+            (g) => `Ho, ho, ho — dein Wichtel hat sich Gedanken gemacht! Viel Spaß mit dieser kleinen Überraschung (${g}) und eine schöne Adventszeit.`,
+            (g) => `Geheime Wichtel-Post! Garantiert kein Staubfänger, sondern etwas wirklich Nützliches (${g}). Fröhliches Wichteln!`,
+            (g) => `Eine kleine Wichtel-Aufmerksamkeit für eine gemütliche Adventszeit. Viel Freude damit!`
+          ],
+          wedding: [
+            (g) => `Herzlichen Glückwunsch zur Hochzeit! Wir wünschen euch ein Leben voller Liebe, Lachen und gemeinsamer Abenteuer.`,
+            (g) => `Auf euch beide! Möge eure Ehe immer so harmonisch bleiben wie heute — und diese Kleinigkeit (${g}) euren Alltag noch schöner machen.`,
+            (g) => `Zur Vermählung die allerbesten Wünsche für eine glückliche gemeinsame Zukunft!`
+          ],
+          housewarming: [
+            (g) => `Alles Gute zum Einzug! Möge euer neues Zuhause immer voller Wärme, Lachen und schöner Erinnerungen sein.`,
+            (g) => `Willkommen im neuen Zuhause! Statt nur Brot und Salz gibt es heute etwas Praktisches (${g}) für den perfekten Start.`,
+            (g) => `Herzlichen Glückwunsch zur neuen Wohnung und viel Glück in den eigenen vier Wänden!`
+          ],
+          anniversary: [
+            (g) => `Alles Liebe zu unserem Jahrestag! Danke für all die wunderbaren Momente — auf noch viele gemeinsame Jahre.`,
+            (g) => `Schon wieder ein Jahr geschafft und wir mögen uns immer noch! Eine kleine Überraschung (${g}) für dich.`,
+            (g) => `Auf uns und unsere gemeinsame Zeit. Danke, dass du an meiner Seite bist!`
+          ],
+          justbecause: [
+            (g) => `Einfach mal so — weil ich an dich gedacht habe! Ich hoffe, diese kleine Überraschung (${g}) zaubert dir ein Lächeln ins Gesicht.`,
+            (g) => `Braucht man für gute Ideen einen Anlass? Nein! Viel Spaß mit dieser Kleinigkeit (${g}).`,
+            (g) => `Eine kleine Aufmerksamkeit für zwischendurch. Schön, dass es dich gibt!`
+          ]
+        }
+      },
+      ru: {
+        tones: ['❤️ Тёплое', '😄 С юмором', '✨ Стильно и коротко'],
+        copy: 'Копировать',
+        share: 'Отправить',
+        occ: {
+          birthday: [
+            (g) => `С днём рождения! Желаю крепкого здоровья, ярких впечатлений и радости каждый день. Пусть этот небольшой подарок (${g}) принесёт только приятные эмоции!`,
+            (g) => `С днём рождения! Говорят, с возрастом мы становимся только мудрее — а с такой полезной штукой (${g}) ещё и на шаг впереди всех.`,
+            (g) => `От всей души поздравляю с днём рождения! Удачи, вдохновения и исполнения самых смелых планов.`
+          ],
+          christmas: [
+            (g) => `С Рождеством! Пусть в доме будет тепло и уютно, а эта небольшая вещь (${g}) добавит зимним вечерам ещё больше радости.`,
+            (g) => `С Рождеством! Санта долго думал и решил, что в этом году ты точно заслужил(а) не просто носки, а кое-что получше (${g}).`,
+            (g) => `Тёплого и светлого Рождества! Мира, уюта и прекрасного настроения в эти праздничные дни.`
+          ],
+          newyear: [
+            (g) => `С Новым годом! Пусть новый год подарит спокойствие, здоровье, яркие поездки и только хорошие новости.`,
+            (g) => `С Новым годом! Пусть все обещания с 1 января сбудутся, а этот подарок (${g}) радует круглый год.`,
+            (g) => `С наступающим Новым годом! Счастья, удачи и новых побед в году!`
+          ],
+          wichteln: [
+            (g) => `Привет от Тайного Санты! Надеюсь, эта небольшая, но полезная идея (${g}) поднимет настроение и точно пригодится.`,
+            (g) => `Секретная доставка от Тайного Санты! Обещаю: никакой пылящейся безделушки — только годная вещь (${g}).`,
+            (g) => `С праздниками! Небольшой сюрприз от Тайного Санты для отличного настроения.`
+          ],
+          wedding: [
+            (g) => `Поздравляем со свадьбой! Пусть ваша семья всегда будет наполнена любовью, теплом и взаимной поддержкой.`,
+            (g) => `Горько! Пусть совместная жизнь будет лёгкой и весёлой, а наш подарок (${g}) сделает быт ещё приятнее.`,
+            (g) => `От всей души поздравляем с днём свадьбы! Долгих и счастливых лет вместе.`
+          ],
+          housewarming: [
+            (g) => `С новосельем! Пусть в новом доме всегда царят уют, смех и ощущение настоящего дома.`,
+            (g) => `С переездом! Хлеб с солью — классика, но эта полезная штука (${g}) пригодится в новой квартире намного чаще.`,
+            (g) => `Поздравляю с новосельем! Тепла, уюта и счастливых дней в новом жилье.`
+          ],
+          anniversary: [
+            (g) => `С нашей годовщиной! Спасибо за каждый день рядом — пусть впереди будет ещё больше счастливых моментов.`,
+            (g) => `Ещё один год вместе — полёт отличный! Небольшой знак внимания (${g}) в честь нашего дня.`,
+            (g) => `С годовщиной нас! Спасибо за тепло, поддержку и радость быть вместе.`
+          ],
+          justbecause: [
+            (g) => `Просто так — потому что хотелось порадовать! Надеюсь, этот небольшой сюрприз (${g}) вызовет улыбку.`,
+            (g) => `Для хорошего подарка повод не нужен! Пусть эта вещь (${g}) делает обычный день чуть лучше.`,
+            (g) => `Небольшой знак внимания просто так. Рад(а), что ты есть!`
+          ]
+        }
+      },
+      en: {
+        tones: ['❤️ Warm', '😄 Funny', '✨ Short & Classy'],
+        copy: 'Copy',
+        share: 'Share',
+        occ: {
+          birthday: [
+            (g) => `Happy Birthday! Wishing you health, great memories, and lots of joy with this little surprise (${g}).`,
+            (g) => `Happy Birthday! You're not getting older, just leveling up — and this (${g}) should help with the next level.`,
+            (g) => `Wishing you a wonderful birthday and a bright, successful year ahead!`
+          ],
+          christmas: [
+            (g) => `Merry Christmas! Wishing you cozy holidays and lots of joy with this little gift (${g}).`,
+            (g) => `Ho, ho, ho! Santa confirmed you made the nice list this year, so here is something genuinely useful (${g}).`,
+            (g) => `Wishing you peaceful holidays, warmth, and a wonderful start to the new year!`
+          ],
+          newyear: [
+            (g) => `Happy New Year! Wishing you health, happiness, and exciting moments all year long.`,
+            (g) => `Happy New Year! May your resolutions last past February — and may this little treat (${g}) keep you smiling.`,
+            (g) => `Cheers to a fresh start and a fantastic year ahead!`
+          ],
+          wichteln: [
+            (g) => `Greetings from your Secret Santa! Hope this thoughtful little pick (${g}) brightens your season.`,
+            (g) => `Secret Santa delivery! Guaranteed zero dust-collectors — just something actually useful (${g}).`,
+            (g) => `A small Secret Santa surprise to wish you a cozy holiday season!`
+          ],
+          wedding: [
+            (g) => `Congratulations on your wedding! Wishing you a lifetime of love, laughter, and shared adventures.`,
+            (g) => `Cheers to the two of you! May life together stay effortless — and may this (${g}) add a nice touch to it.`,
+            (g) => `Warmest wishes for a joyful and lasting marriage!`
+          ],
+          housewarming: [
+            (g) => `Happy new home! May your new place always be filled with warmth, comfort, and great memories.`,
+            (g) => `Welcome to the new place! Skipping the clichés and bringing something actually handy (${g}) instead.`,
+            (g) => `Congratulations on moving in — wishing you happiness in your new home!`
+          ],
+          anniversary: [
+            (g) => `Happy Anniversary! Grateful for every moment we've shared — here's to many more together.`,
+            (g) => `Another year together and we still like each other! A little something (${g}) to celebrate us.`,
+            (g) => `Happy Anniversary! Thank you for being by my side.`
+          ],
+          justbecause: [
+            (g) => `Just because I thought of you! Hope this little surprise (${g}) brings a smile to your face.`,
+            (g) => `Who needs an official occasion for a good idea? Enjoy this little upgrade (${g})!`,
+            (g) => `A small gift just to brighten your day!`
+          ]
+        }
+      }
+    };
+
     const I18N = {
       de: {
         shareAppTitle: '🎁 KI-Geschenkfinder',
@@ -930,6 +1214,9 @@
         occ: 'Welcher Anlass?',
         hob: 'Hobbys & Interessen',
         hobHint: 'Optional, mehrfach wählbar',
+        anti: 'Was auf keinen Fall?',
+        antiHint: 'Anti-Filter (optional)',
+        antis: { no_alcohol: '🍷 Kein Alkohol', no_mugs: '☕ Keine Tassen/Deko', no_sweets: '🍫 Keine Süßigkeiten', small_space: '📦 Wenig Platz', no_cosmetics: '🧴 Keine Kosmetik' },
         bud: 'Wunschbudget',
         corridor: (a, b) => `Suchbereich: ${a} € – ${b} €`,
         promptLbl: 'Besonderer Hinweis (startet direkt Live-KI)',
@@ -949,6 +1236,12 @@
         amzBtn: 'Auf Amazon.de ansehen *',
         match: (p) => `${p}% Match`,
         aiTag: 'Live-KI ✨',
+        replaceBtn: '🔄 Andere Idee',
+        replaced: '🔄 Idee ersetzt',
+        cardBtn: '✉️ Grußkarte',
+        cardTitle: '✉️ Text für die Grußkarte',
+        cardCopied: '✉️ Grußtext kopiert!',
+        refine: { cheaper: '💶 Günstiger', original: '🌟 Origineller', experience: '🎟️ Erlebnis / Zeit', funny: '😂 Mit Humor' },
         copied: '🔗 Link kopiert!',
         saved: '❤️ Gemerkt',
         removed: 'Entfernt',
@@ -963,7 +1256,7 @@
         steps: (s, minB, maxB) => [
           `Profil erfassen: ${s.age} Jahre · ${I18N.de.occasions[s.occasion]}`,
           `Preis-Korridor ${minB}–${maxB} € & 4★+ Qualität prüfen`,
-          s.age < 18 ? 'Jugendschutz-Filter (<18) strikt anwenden' : (s.prompt ? 'Live-KI erstellt individuelle Ideen...' : 'Interessen & Originalität abgleichen'),
+          s.age < 18 ? 'Jugendschutz-Filter (<18) strikt anwenden' : (s.prompt ? 'Live-KI erstellt individuelle Ideen...' : (s.anti.size ? 'Anti-Filter & Interessen abgleichen' : 'Interessen & Originalität abgleichen')),
           'Top 5 Geschenkideen zusammenstellen'
         ]
       },
@@ -983,6 +1276,9 @@
         occ: 'Occasion',
         hob: 'Hobbies & Interests',
         hobHint: 'Optional, multi-select',
+        anti: 'Definitely avoid',
+        antiHint: 'Anti-filter (optional)',
+        antis: { no_alcohol: '🍷 No Alcohol', no_mugs: '☕ No Mugs/Decor', no_sweets: '🍫 No Sweets', small_space: '📦 Compact Only', no_cosmetics: '🧴 No Cosmetics' },
         bud: 'Target Budget',
         corridor: (a, b) => `Search range: €${a} – €${b}`,
         promptLbl: 'Special note (triggers Live AI directly)',
@@ -1002,6 +1298,12 @@
         amzBtn: 'View on Amazon.de *',
         match: (p) => `${p}% Match`,
         aiTag: 'Live AI ✨',
+        replaceBtn: '🔄 Swap idea',
+        replaced: '🔄 Idea swapped',
+        cardBtn: '✉️ Card text',
+        cardTitle: '✉️ Greeting Card Texts',
+        cardCopied: '✉️ Card text copied!',
+        refine: { cheaper: '💶 Cheaper', original: '🌟 More unique', experience: '🎟️ Experience', funny: '😂 Funnier' },
         copied: '🔗 Link copied!',
         saved: '❤️ Saved',
         removed: 'Removed',
@@ -1016,7 +1318,7 @@
         steps: (s, minB, maxB) => [
           `Scanning profile: ${s.age} yrs · ${I18N.en.occasions[s.occasion]}`,
           `Checking €${minB}–€${maxB} range & 4★+ rating`,
-          s.age < 18 ? 'Enforcing strict under-18 safety filter' : (s.prompt ? 'Live AI generating custom ideas...' : 'Matching hobbies & uniqueness'),
+          s.age < 18 ? 'Enforcing strict under-18 safety filter' : (s.prompt ? 'Live AI generating custom ideas...' : 'Matching hobbies & exclusions'),
           'Compiling top 5 gift recommendations'
         ]
       },
@@ -1036,6 +1338,9 @@
         occ: 'Какой повод?',
         hob: 'Хобби и интересы',
         hobHint: 'Необязательно, можно несколько',
+        anti: 'Что точно НЕ дарить?',
+        antiHint: 'Анти-фильтр (опционально)',
+        antis: { no_alcohol: '🍷 Без алкоголя', no_mugs: '☕ Без кружек/сувениров', no_sweets: '🍫 Без сладкого', small_space: '📦 Мало места', no_cosmetics: '🧴 Без косметики' },
         bud: 'Примерный бюджет',
         corridor: (a, b) => `Коридор поиска: ${a} € – ${b} €`,
         promptLbl: 'Особая подсказка (сразу запускает Живой ИИ)',
@@ -1055,6 +1360,12 @@
         amzBtn: 'Смотреть на Amazon.de *',
         match: (p) => `Совпадение ${p}%`,
         aiTag: 'Живой ИИ ✨',
+        replaceBtn: '🔄 Заменить',
+        replaced: '🔄 Карточка заменена',
+        cardBtn: '✉️ Текст открытки',
+        cardTitle: '✉️ Текст для открытки',
+        cardCopied: '✉️ Текст открытки скопирован!',
+        refine: { cheaper: '💶 Дешевле', original: '🌟 Оригинальнее', experience: '🎟️ Впечатление', funny: '😂 С юмором' },
         copied: '🔗 Ссылка скопирована!',
         saved: '❤️ Добавлено в избранное',
         removed: 'Удалено',
@@ -1069,7 +1380,7 @@
         steps: (s, minB, maxB) => [
           `Анализ профиля: ${s.age} лет · ${I18N.ru.occasions[s.occasion]}`,
           `Проверка бюджета ${minB}–${maxB} € и рейтинга 4★+`,
-          s.age < 18 ? 'Применение строгого фильтра 18-' : (s.prompt ? 'Живой ИИ придумывает идеи по запросу...' : 'Сопоставление хобби и оригинальности'),
+          s.age < 18 ? 'Применение строгого фильтра 18-' : (s.prompt ? 'Живой ИИ придумывает идеи по запросу...' : (s.anti.size ? 'Учёт анти-фильтров и хобби' : 'Сопоставление хобби и оригинальности')),
           'Формирование 5 лучших рекомендаций'
         ]
       },
@@ -1089,6 +1400,9 @@
         occ: 'Hangi özel gün?',
         hob: 'Hobiler ve İlgi Alanları',
         hobHint: 'İsteğe bağlı, çoklu seçim',
+        anti: 'Kesinlikle olmasın',
+        antiHint: 'İsteğe bağlı',
+        antis: { no_alcohol: '🍷 Alkol yok', no_mugs: '☕ Kupa/Süs yok', no_sweets: '🍫 Tatlı yok', small_space: '📦 Az yer kaplasın', no_cosmetics: '🧴 Kozmetik yok' },
         bud: 'Hedef Bütçe',
         corridor: (a, b) => `Arama aralığı: ${a} € – ${b} €`,
         promptLbl: 'Özel not (Canlı Yapay Zekayı başlatır)',
@@ -1108,6 +1422,12 @@
         amzBtn: 'Amazon.de\'de gör *',
         match: (p) => `%${p} Uyum`,
         aiTag: 'Canlı YZ ✨',
+        replaceBtn: '🔄 Değiştir',
+        replaced: '🔄 Fikir değiştirildi',
+        cardBtn: '✉️ Kart mesajı',
+        cardTitle: '✉️ Tebrik Kartı Mesajları',
+        cardCopied: '✉️ Mesaj kopyalandı!',
+        refine: { cheaper: '💶 Daha uygun', original: '🌟 Daha özgün', experience: '🎟️ Deneyim', funny: '😂 Mizahi' },
         copied: '🔗 Bağlantı kopyalandı!',
         saved: '❤️ Kaydedildi',
         removed: 'Kaldırıldı',
@@ -1142,6 +1462,9 @@
         occ: 'ما هي المناسبة؟',
         hob: 'الهوايات والاهتمامات',
         hobHint: 'اختياري، يمكن اختيار أكثر من خيار',
+        anti: 'استبعاد بالتأكيد',
+        antiHint: 'اختياري',
+        antis: { no_alcohol: '🍷 بدون كحول', no_mugs: '☕ بدون أكواب/ديكور', no_sweets: '🍫 بدون حلويات', small_space: '📦 حجم صغير', no_cosmetics: '🧴 بدون مستحضرات' },
         bud: 'الميزانية المطلوبة',
         corridor: (a, b) => `نطاق البحث: ${a} € – ${b} €`,
         promptLbl: 'ملاحظة خاصة (تشغّل الذكاء الاصطناعي مباشرة)',
@@ -1161,6 +1484,12 @@
         amzBtn: 'عرض على Amazon.de *',
         match: (p) => `توافق ${p}%`,
         aiTag: 'ذكاء اصطناعي ✨',
+        replaceBtn: '🔄 استبدال',
+        replaced: '🔄 تم استبدال الفكرة',
+        cardBtn: '✉️ نص بطاقة',
+        cardTitle: '✉️ عبارات لبطاقة الهدية',
+        cardCopied: '✉️ تم نسخ النص!',
+        refine: { cheaper: '💶 أرخص', original: '🌟 أكثر تميزاً', experience: '🎟️ تجربة', funny: '😂 مرح' },
         copied: '🔗 تم نسخ الرابط!',
         saved: '❤️ تم الحفظ',
         removed: 'تمت الإزالة',
@@ -1195,6 +1524,9 @@
         occ: 'Jaka okazja?',
         hob: 'Hobby i zainteresowania',
         hobHint: 'Opcjonalnie, wielokrotny wybór',
+        anti: 'Czego na pewno NIE?',
+        antiHint: 'Opcjonalnie',
+        antis: { no_alcohol: '🍷 Bez alkoholu', no_mugs: '☕ Bez kubków/dekoracji', no_sweets: '🍫 Bez słodyczy', small_space: '📦 Mało miejsca', no_cosmetics: '🧴 Bez kosmetyków' },
         bud: 'Budżet',
         corridor: (a, b) => `Zakres cen: ${a} € – ${b} €`,
         promptLbl: 'Dodatkowa wskazówka (uruchamia Live AI)',
@@ -1214,6 +1546,12 @@
         amzBtn: 'Zobacz na Amazon.de *',
         match: (p) => `${p}% dopasowania`,
         aiTag: 'Live AI ✨',
+        replaceBtn: '🔄 Zmień',
+        replaced: '🔄 Pomysł zamieniony',
+        cardBtn: '✉️ Życzenia',
+        cardTitle: '✉️ Tekst na kartkę',
+        cardCopied: '✉️ Tekst skopiowany!',
+        refine: { cheaper: '💶 Taniej', original: '🌟 Oryginalniej', experience: '🎟️ Przeżycie', funny: '😂 Z humorem' },
         copied: '🔗 Link skopiowany!',
         saved: '❤️ Zapisano',
         removed: 'Usunięto',
@@ -1248,6 +1586,9 @@
         occ: 'Який привід?',
         hob: 'Хобі та інтереси',
         hobHint: 'Необов\'язково, можна кілька',
+        anti: 'Що точно НЕ дарувати?',
+        antiHint: 'Анти-фільтр (опціонально)',
+        antis: { no_alcohol: '🍷 Без алкоголю', no_mugs: '☕ Без чашок/сувенірів', no_sweets: '🍫 Без солодкого', small_space: '📦 Мало місця', no_cosmetics: '🧴 Без косметики' },
         bud: 'Бажаний бюджет',
         corridor: (a, b) => `Діапазон пошуку: ${a} € – ${b} €`,
         promptLbl: 'Особлива підказка (одразу запускає Живий ШІ)',
@@ -1267,6 +1608,12 @@
         amzBtn: 'Дивитись на Amazon.de *',
         match: (p) => `Збіг ${p}%`,
         aiTag: 'Живий ШІ ✨',
+        replaceBtn: '🔄 Замінити',
+        replaced: '🔄 Ідею замінено',
+        cardBtn: '✉️ Текст листівки',
+        cardTitle: '✉️ Текст для листівки',
+        cardCopied: '✉️ Текст скопійовано!',
+        refine: { cheaper: '💶 Дешевше', original: '🌟 Оригінальніше', experience: '🎟️ Враження', funny: '😂 З гумором' },
         copied: '🔗 Посилання скопійовано!',
         saved: '❤️ Збережено',
         removed: 'Видалено',
@@ -1301,6 +1648,9 @@
         occ: 'Ce ocazie?',
         hob: 'Hobby-uri și interese',
         hobHint: 'Opțional, selecție multiplă',
+        anti: 'Ce să evităm sigur?',
+        antiHint: 'Opțional',
+        antis: { no_alcohol: '🍷 Fără alcool', no_mugs: '☕ Fără căni/decor', no_sweets: '🍫 Fără dulciuri', small_space: '📦 Spațiu mic', no_cosmetics: '🧴 Fără cosmetice' },
         bud: 'Buget dorit',
         corridor: (a, b) => `Interval preț: ${a} € – ${b} €`,
         promptLbl: 'Indiciu special (pornește direct Live AI)',
@@ -1320,6 +1670,12 @@
         amzBtn: 'Vezi pe Amazon.de *',
         match: (p) => `${p}% Potrivire`,
         aiTag: 'Live AI ✨',
+        replaceBtn: '🔄 Înlocuiește',
+        replaced: '🔄 Idee înlocuită',
+        cardBtn: '✉️ Felicitare',
+        cardTitle: '✉️ Mesaj pentru felicitare',
+        cardCopied: '✉️ Mesaj copiat!',
+        refine: { cheaper: '💶 Mai ieftin', original: '🌟 Mai original', experience: '🎟️ Experiență', funny: '😂 Cu umor' },
         copied: '🔗 Link copiat!',
         saved: '❤️ Salvat',
         removed: 'Eliminat',
@@ -1354,6 +1710,9 @@
         occ: 'Quale occasione?',
         hob: 'Hobby e interessi',
         hobHint: 'Opzionale, scelta multipla',
+        anti: 'Cosa evitare',
+        antiHint: 'Opzionale',
+        antis: { no_alcohol: '🍷 Niente alcol', no_mugs: '☕ Niente tazze/decori', no_sweets: '🍫 Niente dolci', small_space: '📦 Poco spazio', no_cosmetics: '🧴 Niente cosmetici' },
         bud: 'Budget desiderato',
         corridor: (a, b) => `Fascia di prezzo: ${a} € – ${b} €`,
         promptLbl: 'Nota speciale (avvia subito Live IA)',
@@ -1373,6 +1732,12 @@
         amzBtn: 'Vedi su Amazon.de *',
         match: (p) => `${p}% Match`,
         aiTag: 'Live IA ✨',
+        replaceBtn: '🔄 Cambia',
+        replaced: '🔄 Idea sostituita',
+        cardBtn: '✉️ Biglietto',
+        cardTitle: '✉️ Testo per il biglietto',
+        cardCopied: '✉️ Testo copiato!',
+        refine: { cheaper: '💶 Più economico', original: '🌟 Più originale', experience: '🎟️ Esperienza', funny: '😂 Divertente' },
         copied: '🔗 Link copiato!',
         saved: '❤️ Salvato',
         removed: 'Rimosso',
@@ -1428,11 +1793,24 @@
 
     function buildAmazonUrl(query, minPrice, maxPrice) {
       const cleanQ = String(query || 'Geschenkidee').replace(/bestseller/gi, '').trim();
+      const minNum = Number(minPrice) || 0;
+      const maxNum = Number(maxPrice) || 0;
+      const rhParts = ['p_72:419117031'];
+
+      if (maxNum > 0) {
+        const maxCents = Math.round(maxNum * 100);
+        const avgBudget = minNum > 0 ? (minNum + maxNum) / 2 : maxNum;
+        if (avgBudget > 50 && minNum >= 20) {
+          const softMinCents = Math.round(Math.max(10, Math.round(minNum * 0.4)) * 100);
+          rhParts.push(`p_36:${softMinCents}-${maxCents}`);
+        } else {
+          rhParts.push(`p_36:-${maxCents}`);
+        }
+      }
+
       const params = new URLSearchParams({
         k: cleanQ,
-        'low-price': String(minPrice),
-        'high-price': String(maxPrice),
-        rh: 'p_72:419117031',
+        rh: rhParts.join(','),
         tag: AFFILIATE_TAG
       });
       return `https://www.amazon.de/s?${params.toString()}`;
@@ -1545,6 +1923,8 @@
       $('t-occ').textContent = tr.occ;
       $('t-hob').textContent = tr.hob;
       $('t-hob-hint').textContent = tr.hobHint;
+      $('t-anti').textContent = tr.anti;
+      $('t-anti-hint').textContent = tr.antiHint;
       $('t-bud').textContent = tr.bud;
       $('t-prompt-lbl').textContent = tr.promptLbl;
       $('main-hint').placeholder = tr.promptPh;
@@ -1557,6 +1937,7 @@
       $('t-fav-title').textContent = tr.favTitle;
       $('t-share-list').textContent = tr.shareList;
       $('t-clear').textContent = tr.clear;
+      $('t-card-title').textContent = tr.cardTitle;
       $('db-count-badge').textContent = tr.dbInfo(GIFTS_DB.length);
 
       $('gender-group').innerHTML = Object.entries(tr.genders).map(([k, lbl]) =>
@@ -1581,6 +1962,14 @@
         `<button class="chip ${state.hobbies.has(k) ? 'active' : ''}" data-hob="${k}">${lbl}</button>`
       ).join('');
 
+      $('anti-group').innerHTML = Object.entries(tr.antis).map(([k, lbl]) =>
+        `<button class="chip anti ${state.anti.has(k) ? 'active' : ''}" data-anti="${k}">${lbl}</button>`
+      ).join('');
+
+      $('refine-chips').innerHTML = Object.entries(tr.refine).map(([k, lbl]) =>
+        `<button class="refine-chip" type="button" data-refine="${k}">${lbl}</button>`
+      ).join('');
+
       updateBudgetUI();
       $('fav-count').textContent = String(getFavs().length);
     }
@@ -1601,20 +1990,54 @@
       $('corridor-text').textContent = t().corridor(minB, maxB);
     }
 
-    function scoreAndPickLocal(extraPrompt = '') {
+    function matchesAntiFilter(item) {
+      if (!state.anti.size) return false;
+      const blob = `${item.query || ''} ${item.title?.de || ''} ${item.title?.ru || ''} ${item.title?.en || ''} ${item.reason?.de || ''} ${item.reason?.ru || ''}`.toLowerCase();
+      for (const key of state.anti) {
+        const rule = ANTI_RULES[key];
+        if (!rule) continue;
+        if (key === 'no_alcohol' && item.adultOnly) return true;
+        if (rule.words.some(w => blob.includes(w))) return true;
+      }
+      return false;
+    }
+
+    function buildEffectivePrompt(extraPrompt = '') {
+      const parts = [];
+      const base = String(extraPrompt || '').trim();
+      if (base) parts.push(base);
+      if (state.anti.size > 0) {
+        const rules = Array.from(state.anti).map(k => ANTI_RULES[k]?.ai).filter(Boolean);
+        if (rules.length) parts.push(`Bitte STRIKT ausschließen: ${rules.join('; ')}.`);
+      }
+      return parts.join(' ');
+    }
+
+    function scoreAndPickLocal(extraPrompt = '', count = 5, excludeIds = null) {
       const { minB, maxB } = getBudgetBounds();
       const isMinor = state.age < 18;
       const tokens = `${state.prompt} ${extraPrompt}`.toLowerCase().split(/[\s,.;!?]+/).filter(w => w.length > 2);
 
       let pool = GIFTS_DB.filter(item => {
+        if (excludeIds && excludeIds.has(item.id)) return false;
         if (isMinor && item.adultOnly) return false;
+        if (matchesAntiFilter(item)) return false;
         if (state.age < item.minAge - 2 || state.age > item.maxAge + 5) return false;
         if (state.gender !== 'all' && item.gender !== 'all' && item.gender !== state.gender) return false;
         return true;
       });
 
-      if (pool.length < 5) {
-        pool = GIFTS_DB.filter(item => !(isMinor && item.adultOnly));
+      if (pool.length < count) {
+        pool = GIFTS_DB.filter(item => {
+          if (excludeIds && excludeIds.has(item.id)) return false;
+          if (isMinor && item.adultOnly) return false;
+          if (matchesAntiFilter(item)) return false;
+          return true;
+        });
+      }
+
+      if (pool.length < count) {
+        pool = GIFTS_DB.filter(item => !(isMinor && item.adultOnly) && !(excludeIds && excludeIds.has(item.id)));
       }
 
       const scored = pool.map(item => {
@@ -1641,7 +2064,7 @@
       });
 
       scored.sort((a, b) => b.score - a.score);
-      const top = scored.slice(0, 5);
+      const top = scored.slice(0, count);
       if (recentlyShown.size > 35) recentlyShown.clear();
       top.forEach(x => recentlyShown.add(x.item.id));
 
@@ -1659,15 +2082,15 @@
       });
     }
 
-    function renderGiftCards(items, targetEl) {
+    function renderGiftCards(items, targetEl, allowReplace = false) {
       const { minB, maxB } = getBudgetBounds();
       const favIds = new Set(getFavs().map(f => f.id));
       const tr = t();
 
-      targetEl.innerHTML = items.map(item => {
+      targetEl.innerHTML = items.map((item, idx) => {
         const itemMin = item.minB || minB;
         const itemMax = item.maxB || maxB;
-        const amazonUrl = item.url || buildAmazonUrl(item.query, itemMin, itemMax);
+        const amazonUrl = item.query ? buildAmazonUrl(item.query, itemMin, itemMax) : (item.url || buildAmazonUrl(item.title, itemMin, itemMax));
         const shareUrl = item.shareUrl || buildGiftShareUrl(item, itemMin, itemMax);
         const isFav = favIds.has(item.id);
         const sharePayload = {
@@ -1705,7 +2128,56 @@
               <button class="act-btn ${isFav ? 'faved' : ''}" data-fav="${encodeURIComponent(JSON.stringify(favPayload))}" title="Merken">${isFav ? '❤️' : '🤍'}</button>
               <button class="act-btn" data-share="${encodeURIComponent(JSON.stringify(sharePayload))}" title="Teilen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
             </div>
+            <div class="gift-sub-actions">
+              <button class="sub-pill-btn" type="button" data-cardmsg="${encodeURIComponent(item.title)}">${tr.cardBtn}</button>
+              ${allowReplace ? `<button class="sub-pill-btn" type="button" data-replace-idx="${idx}">${tr.replaceBtn}</button>` : ''}
+            </div>
           </article>
+        `;
+      }).join('');
+    }
+
+    function replaceSingleCard(idx) {
+      if (idx < 0 || idx >= currentPicks.length) return;
+      const old = currentPicks[idx];
+      if (old && old.id) recentlyShown.add(old.id);
+      const excludeIds = new Set(currentPicks.map(p => p.id));
+      const [nextItem] = scoreAndPickLocal('', 1, excludeIds);
+      if (!nextItem) return;
+      currentPicks[idx] = nextItem;
+      renderGiftCards(currentPicks, $('gift-list'), true);
+      showToast(t().replaced);
+    }
+
+    function openCardMessagesModal(giftTitle) {
+      activeCardGiftTitle = giftTitle || '';
+      activeCardLang = ['de', 'ru', 'en'].includes(currentLang) ? currentLang : 'de';
+      renderCardMessages();
+      $('modal-cardmsg').classList.add('open');
+    }
+
+    function renderCardMessages() {
+      const pack = CARD_TEMPLATES[activeCardLang] || CARD_TEMPLATES.de;
+      const occList = pack.occ[state.occasion] || pack.occ.birthday;
+      $('cardmsg-gift-lbl').textContent = activeCardGiftTitle ? `🎁 ${activeCardGiftTitle}` : '';
+      document.querySelectorAll('[data-cardlang]').forEach(btn =>
+        btn.classList.toggle('active', btn.dataset.cardlang === activeCardLang)
+      );
+
+      $('cardmsg-list').innerHTML = occList.map((fn, i) => {
+        const text = fn(activeCardGiftTitle || 'Geschenk');
+        const encoded = encodeURIComponent(text);
+        return `
+          <div class="cardmsg-item">
+            <div class="cardmsg-head">
+              <span class="cardmsg-tone">${pack.tones[i]}</span>
+              <div class="cardmsg-btns">
+                <button class="sub-pill-btn" type="button" data-copy-msg="${encoded}">📋 ${pack.copy}</button>
+                <button class="sub-pill-btn" type="button" data-share-msg="${encoded}">↗️ ${pack.share}</button>
+              </div>
+            </div>
+            <p class="cardmsg-text">${escapeHtml(text)}</p>
+          </div>
         `;
       }).join('');
     }
@@ -1716,6 +2188,7 @@
 
     async function fetchLiveAIItems(promptText) {
       const { minB, maxB } = getBudgetBounds();
+      const effectivePrompt = buildEffectivePrompt(promptText);
       const res = await fetch('/api/suggest', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1728,7 +2201,7 @@
           hobbies: Array.from(state.hobbies),
           minBudget: minB,
           maxBudget: maxB,
-          prompt: promptText
+          prompt: effectivePrompt
         })
       });
       if (!res.ok) throw new Error('API unavailable');
@@ -1791,36 +2264,41 @@
         picks = scoreAndPickLocal();
       }
 
+      currentPicks = picks;
       $('res-modal-title').textContent = tr.resTitle;
       $('phase-thinking').style.display = 'none';
       $('phase-results').style.display = 'block';
       $('ai-status').textContent = statusMsg;
 
       const tags = [
-        tr.genders[state.gender],
-        `${state.age} ${tr.years}`,
-        tr.relations[state.relation],
-        tr.occasions[state.occasion],
-        `${minB}–${maxB} €`
+        { txt: tr.genders[state.gender], anti: false },
+        { txt: `${state.age} ${tr.years}`, anti: false },
+        { txt: tr.relations[state.relation], anti: false },
+        { txt: tr.occasions[state.occasion], anti: false },
+        { txt: `${minB}–${maxB} €`, anti: false }
       ];
-      state.hobbies.forEach(h => tags.push(tr.hobbies[h]));
-      $('profile-bar').innerHTML = tags.map(x => `<span class="ptag">${escapeHtml(x)}</span>`).join('');
-      renderGiftCards(picks, $('gift-list'));
+      state.hobbies.forEach(h => tags.push({ txt: tr.hobbies[h], anti: false }));
+      state.anti.forEach(a => tags.push({ txt: tr.antis[a], anti: true }));
+      $('profile-bar').innerHTML = tags.map(x => `<span class="ptag ${x.anti ? 'anti-tag' : ''}">${escapeHtml(x.txt)}</span>`).join('');
+      renderGiftCards(currentPicks, $('gift-list'), true);
     }
 
-    async function askLiveAI() {
+    async function askLiveAI(refineOverride = '') {
       const tr = t();
-      const extra = $('modal-ai-input').value.trim() || state.prompt;
+      const typed = $('modal-ai-input').value.trim() || state.prompt;
+      const extra = [typed, refineOverride].filter(Boolean).join('. ');
       $('ai-status').textContent = tr.aiLoading;
       $('btn-live-ai').disabled = true;
 
       try {
         const formatted = await fetchLiveAIItems(extra);
-        renderGiftCards(formatted, $('gift-list'));
+        currentPicks = formatted;
+        renderGiftCards(currentPicks, $('gift-list'), true);
         $('ai-status').textContent = tr.aiReady;
       } catch {
         const fallback = scoreAndPickLocal(extra);
-        renderGiftCards(fallback, $('gift-list'));
+        currentPicks = fallback;
+        renderGiftCards(currentPicks, $('gift-list'), true);
         $('ai-status').textContent = tr.aiFallback;
       } finally {
         $('btn-live-ai').disabled = false;
@@ -1834,7 +2312,7 @@
         box.innerHTML = `<p style="color:var(--muted);text-align:center;padding:18px 0">${t().favEmpty}</p>`;
         return;
       }
-      renderGiftCards(favs, box);
+      renderGiftCards(favs, box, false);
     }
 
     async function loadExternalDatabase() {
@@ -1886,11 +2364,59 @@
         return;
       }
 
+      const antiBtn = e.target.closest('[data-anti]');
+      if (antiBtn) {
+        const a = antiBtn.dataset.anti;
+        if (state.anti.has(a)) state.anti.delete(a); else state.anti.add(a);
+        antiBtn.classList.toggle('active');
+        return;
+      }
+
       const tolBtn = e.target.closest('[data-tol]');
       if (tolBtn) {
         state.tolerance = Number(tolBtn.dataset.tol);
         document.querySelectorAll('.tol-btn').forEach(b => b.classList.toggle('active', b === tolBtn));
         updateBudgetUI();
+        return;
+      }
+
+      const replaceBtn = e.target.closest('[data-replace-idx]');
+      if (replaceBtn) {
+        replaceSingleCard(Number(replaceBtn.dataset.replaceIdx));
+        return;
+      }
+
+      const refineBtn = e.target.closest('[data-refine]');
+      if (refineBtn) {
+        const hint = REFINE_PROMPTS[refineBtn.dataset.refine] || '';
+        askLiveAI(hint);
+        return;
+      }
+
+      const cardMsgBtn = e.target.closest('[data-cardmsg]');
+      if (cardMsgBtn) {
+        openCardMessagesModal(decodeURIComponent(cardMsgBtn.dataset.cardmsg));
+        return;
+      }
+
+      const cardLangBtn = e.target.closest('[data-cardlang]');
+      if (cardLangBtn) {
+        activeCardLang = cardLangBtn.dataset.cardlang;
+        renderCardMessages();
+        return;
+      }
+
+      const copyMsgBtn = e.target.closest('[data-copy-msg]');
+      if (copyMsgBtn) {
+        const txt = decodeURIComponent(copyMsgBtn.dataset.copyMsg);
+        navigator.clipboard?.writeText(txt).then(() => showToast(t().cardCopied)).catch(() => showToast(t().cardCopied));
+        return;
+      }
+
+      const shareMsgBtn = e.target.closest('[data-share-msg]');
+      if (shareMsgBtn) {
+        const txt = decodeURIComponent(shareMsgBtn.dataset.shareMsg);
+        nativeShare({ title: t().cardTitle, text: txt, fallbackMsg: t().cardCopied });
         return;
       }
 
@@ -1939,13 +2465,21 @@
     $('bud-slider').addEventListener('input', (e) => { state.budget = Number(e.target.value); updateBudgetUI(); });
     $('btn-find-sticky').addEventListener('click', () => runThinkingAndShow(1800));
     $('btn-recalc').addEventListener('click', () => runThinkingAndShow(950));
-    $('btn-live-ai').addEventListener('click', askLiveAI);
+    $('btn-live-ai').addEventListener('click', () => askLiveAI());
 
     $('main-hint').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
         $('main-hint').blur();
         runThinkingAndShow(1800);
+      }
+    });
+
+    $('modal-ai-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        $('modal-ai-input').blur();
+        askLiveAI();
       }
     });
 
