@@ -529,6 +529,7 @@
     }
     .sub-pill-btn:active { transform: scale(0.96); }
     .sub-pill-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .sub-pill-btn:disabled { opacity: 0.6; cursor: wait; }
 
     /* Refine Chips & Result Footer & Live AI Box */
     .refine-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -959,8 +960,8 @@
         ai: 'nur kompakte, platzsparende Ideen (wenig Platz in der Wohnung)'
       },
       no_cosmetics: {
-        words: ['parfüm', 'duft', 'creme', 'kosmetik', 'seife', 'badebombe', 'badesalz', 'lotion', 'duschgel', 'косметик', 'парфюм', 'крем', 'мыл'],
-        ai: 'keine Kosmetik, Pflegeprodukte, Badezusätze oder Parfüm'
+        words: ['parfüm', 'duft', 'creme', 'kosmetik', 'seife', 'badebombe', 'badesalz', 'badezusatz', 'lotion', 'duschgel', 'spa', 'wellness-set', 'wellness set', 'aromaöl', 'duftöl', 'körperpflege', 'hautpflege', 'beauty', 'косметик', 'парфюм', 'крем', 'мыл', 'спа-набор', 'спа набор', 'ароматическ', 'эфирн', 'уход за кож', 'уход за тел', 'для ванн'],
+        ai: 'keine Kosmetik, kein Parfüm, keine Cremes, keine Badezusätze, keine Spa-/Wellness-Sets und keine Duft- oder Aromaöle'
       }
     };
 
@@ -974,6 +975,8 @@
     let GIFTS_DB = [...FALLBACK_GIFTS];
     let recentlyShown = new Set();
     let currentPicks = [];
+    let aiReplacePool = [];
+    let lastAiPrompt = '';
     let currentLang = detectInitialLang();
     let activeCardGiftTitle = '';
     let activeCardLang = 'de';
@@ -1060,44 +1063,44 @@
         share: 'Teilen',
         occ: {
           birthday: [
-            (g) => `Alles Liebe zum Geburtstag! Ich wünsche dir Gesundheit, tolle Momente und ganz viel Freude mit dieser kleinen Überraschung (${g}).`,
-            (g) => `Happy Birthday! Keine Sorge, du wirst nicht älter, sondern nur noch besser — und mit dieser Kleinigkeit (${g}) noch ein Stück entspannter.`,
-            (g) => `Herzlichen Glückwunsch zum Geburtstag und alles Gute für das neue Lebensjahr! Viel Freude beim Auspacken.`
+            'Alles Liebe zum Geburtstag! Ich wünsche dir Gesundheit, tolle Momente und ganz viel Freude mit dieser kleinen Überraschung.',
+            'Happy Birthday! Keine Sorge, du wirst nicht älter, sondern nur noch besser — und mit dieser Kleinigkeit startet das neue Lebensjahr gleich noch entspannter.',
+            'Herzlichen Glückwunsch zum Geburtstag und alles Gute für das neue Lebensjahr! Viel Freude beim Auspacken.'
           ],
           christmas: [
-            (g) => `Frohe Weihnachten und besinnliche Feiertage! Möge dir diese kleine Aufmerksamkeit (${g}) in der Winterzeit viel Freude schenken.`,
-            (g) => `Ho, ho, ho! Der Weihnachtsmann meinte, du warst dieses Jahr brav genug für ein echtes Upgrade (${g}). Schöne Feiertage!`,
-            (g) => `Frohe Weihnachten, erholsame Tage im Kreise deiner Liebsten und einen wunderbaren Start ins neue Jahr!`
+            'Frohe Weihnachten und besinnliche Feiertage! Möge dir diese kleine Aufmerksamkeit in der Winterzeit viel Freude schenken.',
+            'Ho, ho, ho! Der Weihnachtsmann meinte, du warst dieses Jahr brav genug für ein echtes Upgrade. Schöne Feiertage!',
+            'Frohe Weihnachten, erholsame Tage im Kreise deiner Liebsten und einen wunderbaren Start ins neue Jahr!'
           ],
           newyear: [
-            (g) => `Frohes neues Jahr! Ich wünsche dir einen fantastischen Start, viel Gesundheit und jede Menge schöne Momente.`,
-            (g) => `Guten Rutsch! Mögen die guten Vorsätze mindestens bis Februar halten — und dir diese Kleinigkeit (${g}) das ganze Jahr Freude machen.`,
-            (g) => `Alles Gute, Glück und Erfolg für das neue Jahr! Schön, dass es dich gibt.`
+            'Frohes neues Jahr! Ich wünsche dir einen fantastischen Start, viel Gesundheit und jede Menge schöne Momente.',
+            'Guten Rutsch! Mögen die guten Vorsätze mindestens bis Februar halten — und dir diese Kleinigkeit das ganze Jahr über Freude machen.',
+            'Alles Gute, Glück und Erfolg für das neue Jahr! Schön, dass es dich gibt.'
           ],
           wichteln: [
-            (g) => `Ho, ho, ho — dein Wichtel hat sich Gedanken gemacht! Viel Spaß mit dieser kleinen Überraschung (${g}) und eine schöne Adventszeit.`,
-            (g) => `Geheime Wichtel-Post! Garantiert kein Staubfänger, sondern etwas wirklich Nützliches (${g}). Fröhliches Wichteln!`,
-            (g) => `Eine kleine Wichtel-Aufmerksamkeit für eine gemütliche Adventszeit. Viel Freude damit!`
+            'Ho, ho, ho — dein Wichtel hat sich Gedanken gemacht! Viel Spaß mit dieser kleinen Überraschung und eine schöne Adventszeit.',
+            'Geheime Wichtel-Post! Garantiert kein Staubfänger, sondern etwas wirklich Nützliches. Fröhliches Wichteln!',
+            'Eine kleine Wichtel-Aufmerksamkeit für eine gemütliche Adventszeit. Viel Freude damit!'
           ],
           wedding: [
-            (g) => `Herzlichen Glückwunsch zur Hochzeit! Wir wünschen euch ein Leben voller Liebe, Lachen und gemeinsamer Abenteuer.`,
-            (g) => `Auf euch beide! Möge eure Ehe immer so harmonisch bleiben wie heute — und diese Kleinigkeit (${g}) euren Alltag noch schöner machen.`,
-            (g) => `Zur Vermählung die allerbesten Wünsche für eine glückliche gemeinsame Zukunft!`
+            'Herzlichen Glückwunsch zur Hochzeit! Wir wünschen euch ein Leben voller Liebe, Lachen und gemeinsamer Abenteuer.',
+            'Auf euch beide! Möge eure Ehe immer so harmonisch bleiben wie heute — und diese Kleinigkeit euren Alltag noch schöner machen.',
+            'Zur Vermählung die allerbesten Wünsche für eine glückliche gemeinsame Zukunft!'
           ],
           housewarming: [
-            (g) => `Alles Gute zum Einzug! Möge euer neues Zuhause immer voller Wärme, Lachen und schöner Erinnerungen sein.`,
-            (g) => `Willkommen im neuen Zuhause! Statt nur Brot und Salz gibt es heute etwas Praktisches (${g}) für den perfekten Start.`,
-            (g) => `Herzlichen Glückwunsch zur neuen Wohnung und viel Glück in den eigenen vier Wänden!`
+            'Alles Gute zum Einzug! Möge euer neues Zuhause immer voller Wärme, Lachen und schöner Erinnerungen sein.',
+            'Willkommen im neuen Zuhause! Statt nur Brot und Salz gibt es heute etwas wirklich Praktisches für den perfekten Start.',
+            'Herzlichen Glückwunsch zur neuen Wohnung und viel Glück in den eigenen vier Wänden!'
           ],
           anniversary: [
-            (g) => `Alles Liebe zu unserem Jahrestag! Danke für all die wunderbaren Momente — auf noch viele gemeinsame Jahre.`,
-            (g) => `Schon wieder ein Jahr geschafft und wir mögen uns immer noch! Eine kleine Überraschung (${g}) für dich.`,
-            (g) => `Auf uns und unsere gemeinsame Zeit. Danke, dass du an meiner Seite bist!`
+            'Alles Liebe zu unserem Jahrestag! Danke für all die wunderbaren Momente — auf noch viele gemeinsame Jahre.',
+            'Schon wieder ein Jahr geschafft und wir mögen uns immer noch! Eine kleine Überraschung für dich.',
+            'Auf uns und unsere gemeinsame Zeit. Danke, dass du an meiner Seite bist!'
           ],
           justbecause: [
-            (g) => `Einfach mal so — weil ich an dich gedacht habe! Ich hoffe, diese kleine Überraschung (${g}) zaubert dir ein Lächeln ins Gesicht.`,
-            (g) => `Braucht man für gute Ideen einen Anlass? Nein! Viel Spaß mit dieser Kleinigkeit (${g}).`,
-            (g) => `Eine kleine Aufmerksamkeit für zwischendurch. Schön, dass es dich gibt!`
+            'Einfach mal so — weil ich an dich gedacht habe! Ich hoffe, diese kleine Überraschung zaubert dir ein Lächeln ins Gesicht.',
+            'Braucht man für gute Ideen einen Anlass? Nein! Viel Spaß mit dieser kleinen Überraschung.',
+            'Eine kleine Aufmerksamkeit für zwischendurch. Schön, dass es dich gibt!'
           ]
         }
       },
@@ -1107,44 +1110,44 @@
         share: 'Отправить',
         occ: {
           birthday: [
-            (g) => `С днём рождения! Желаю крепкого здоровья, ярких впечатлений и радости каждый день. Пусть этот небольшой подарок (${g}) принесёт только приятные эмоции!`,
-            (g) => `С днём рождения! Говорят, с возрастом мы становимся только мудрее — а с такой полезной штукой (${g}) ещё и на шаг впереди всех.`,
-            (g) => `От всей души поздравляю с днём рождения! Удачи, вдохновения и исполнения самых смелых планов.`
+            'С днём рождения! Желаю крепкого здоровья, ярких впечатлений и радости каждый день. Пусть этот небольшой подарок принесёт только приятные эмоции!',
+            'С днём рождения! Говорят, с возрастом мы становимся только мудрее — а с таким полезным сюрпризом ещё и на шаг впереди всех.',
+            'От всей души поздравляю с днём рождения! Удачи, вдохновения и исполнения самых смелых планов.'
           ],
           christmas: [
-            (g) => `С Рождеством! Пусть в доме будет тепло и уютно, а эта небольшая вещь (${g}) добавит зимним вечерам ещё больше радости.`,
-            (g) => `С Рождеством! Санта долго думал и решил, что в этом году ты точно заслужил(а) не просто носки, а кое-что получше (${g}).`,
-            (g) => `Тёплого и светлого Рождества! Мира, уюта и прекрасного настроения в эти праздничные дни.`
+            'С Рождеством! Пусть в доме будет тепло и уютно, а этот небольшой сюрприз добавит зимним вечерам ещё больше радости.',
+            'С Рождеством! Санта долго думал и решил, что в этом году ты точно заслужил(а) не просто носки, а кое-что поинтереснее.',
+            'Тёплого и светлого Рождества! Мира, уюта и прекрасного настроения в эти праздничные дни.'
           ],
           newyear: [
-            (g) => `С Новым годом! Пусть новый год подарит спокойствие, здоровье, яркие поездки и только хорошие новости.`,
-            (g) => `С Новым годом! Пусть все обещания с 1 января сбудутся, а этот подарок (${g}) радует круглый год.`,
-            (g) => `С наступающим Новым годом! Счастья, удачи и новых побед в году!`
+            'С Новым годом! Пусть новый год подарит спокойствие, здоровье, яркие поездки и только хорошие новости.',
+            'С Новым годом! Пусть все обещания с 1 января сбудутся, а этот подарок радует круглый год.',
+            'С наступающим Новым годом! Счастья, удачи и новых побед в году!'
           ],
           wichteln: [
-            (g) => `Привет от Тайного Санты! Надеюсь, эта небольшая, но полезная идея (${g}) поднимет настроение и точно пригодится.`,
-            (g) => `Секретная доставка от Тайного Санты! Обещаю: никакой пылящейся безделушки — только годная вещь (${g}).`,
-            (g) => `С праздниками! Небольшой сюрприз от Тайного Санты для отличного настроения.`
+            'Привет от Тайного Санты! Надеюсь, эта небольшая, но полезная идея поднимет настроение и точно пригодится.',
+            'Секретная доставка от Тайного Санты! Обещаю: никакой пылящейся безделушки — только годная вещь.',
+            'С праздниками! Небольшой сюрприз от Тайного Санты для отличного настроения.'
           ],
           wedding: [
-            (g) => `Поздравляем со свадьбой! Пусть ваша семья всегда будет наполнена любовью, теплом и взаимной поддержкой.`,
-            (g) => `Горько! Пусть совместная жизнь будет лёгкой и весёлой, а наш подарок (${g}) сделает быт ещё приятнее.`,
-            (g) => `От всей души поздравляем с днём свадьбы! Долгих и счастливых лет вместе.`
+            'Поздравляем со свадьбой! Пусть ваша семья всегда будет наполнена любовью, теплом и взаимной поддержкой.',
+            'Горько! Пусть совместная жизнь будет лёгкой и весёлой, а наш подарок сделает каждый день ещё приятнее.',
+            'От всей души поздравляем с днём свадьбы! Долгих и счастливых лет вместе.'
           ],
           housewarming: [
-            (g) => `С новосельем! Пусть в новом доме всегда царят уют, смех и ощущение настоящего дома.`,
-            (g) => `С переездом! Хлеб с солью — классика, но эта полезная штука (${g}) пригодится в новой квартире намного чаще.`,
-            (g) => `Поздравляю с новосельем! Тепла, уюта и счастливых дней в новом жилье.`
+            'С новосельем! Пусть в новом доме всегда царят уют, смех и ощущение настоящего дома.',
+            'С переездом! Хлеб с солью — классика, но этот подарок пригодится в новом доме намного чаще.',
+            'Поздравляю с новосельем! Тепла, уюта и счастливых дней в новом жилье.'
           ],
           anniversary: [
-            (g) => `С нашей годовщиной! Спасибо за каждый день рядом — пусть впереди будет ещё больше счастливых моментов.`,
-            (g) => `Ещё один год вместе — полёт отличный! Небольшой знак внимания (${g}) в честь нашего дня.`,
-            (g) => `С годовщиной нас! Спасибо за тепло, поддержку и радость быть вместе.`
+            'С нашей годовщиной! Спасибо за каждый день рядом — пусть впереди будет ещё больше счастливых моментов.',
+            'Ещё один год вместе — полёт отличный! Небольшой знак внимания в честь нашего дня.',
+            'С годовщиной нас! Спасибо за тепло, поддержку и радость быть вместе.'
           ],
           justbecause: [
-            (g) => `Просто так — потому что хотелось порадовать! Надеюсь, этот небольшой сюрприз (${g}) вызовет улыбку.`,
-            (g) => `Для хорошего подарка повод не нужен! Пусть эта вещь (${g}) делает обычный день чуть лучше.`,
-            (g) => `Небольшой знак внимания просто так. Рад(а), что ты есть!`
+            'Просто так — потому что хотелось порадовать! Надеюсь, этот небольшой сюрприз вызовет улыбку.',
+            'Для хорошего подарка повод не нужен! Пусть эта вещь делает обычный день чуть лучше.',
+            'Небольшой знак внимания просто так. Рад(а), что ты есть!'
           ]
         }
       },
@@ -1154,44 +1157,44 @@
         share: 'Share',
         occ: {
           birthday: [
-            (g) => `Happy Birthday! Wishing you health, great memories, and lots of joy with this little surprise (${g}).`,
-            (g) => `Happy Birthday! You're not getting older, just leveling up — and this (${g}) should help with the next level.`,
-            (g) => `Wishing you a wonderful birthday and a bright, successful year ahead!`
+            'Happy Birthday! Wishing you health, great memories, and lots of joy with this little surprise.',
+            'Happy Birthday! You\'re not getting older, just leveling up — hope this little gift helps with the next level.',
+            'Wishing you a wonderful birthday and a bright, successful year ahead!'
           ],
           christmas: [
-            (g) => `Merry Christmas! Wishing you cozy holidays and lots of joy with this little gift (${g}).`,
-            (g) => `Ho, ho, ho! Santa confirmed you made the nice list this year, so here is something genuinely useful (${g}).`,
-            (g) => `Wishing you peaceful holidays, warmth, and a wonderful start to the new year!`
+            'Merry Christmas! Wishing you cozy holidays and lots of joy with this little gift.',
+            'Ho, ho, ho! Santa confirmed you made the nice list this year, so here is something genuinely useful.',
+            'Wishing you peaceful holidays, warmth, and a wonderful start to the new year!'
           ],
           newyear: [
-            (g) => `Happy New Year! Wishing you health, happiness, and exciting moments all year long.`,
-            (g) => `Happy New Year! May your resolutions last past February — and may this little treat (${g}) keep you smiling.`,
-            (g) => `Cheers to a fresh start and a fantastic year ahead!`
+            'Happy New Year! Wishing you health, happiness, and exciting moments all year long.',
+            'Happy New Year! May your resolutions last past February — and may this little treat keep you smiling.',
+            'Cheers to a fresh start and a fantastic year ahead!'
           ],
           wichteln: [
-            (g) => `Greetings from your Secret Santa! Hope this thoughtful little pick (${g}) brightens your season.`,
-            (g) => `Secret Santa delivery! Guaranteed zero dust-collectors — just something actually useful (${g}).`,
-            (g) => `A small Secret Santa surprise to wish you a cozy holiday season!`
+            'Greetings from your Secret Santa! Hope this thoughtful little pick brightens your season.',
+            'Secret Santa delivery! Guaranteed zero dust-collectors — just something actually useful.',
+            'A small Secret Santa surprise to wish you a cozy holiday season!'
           ],
           wedding: [
-            (g) => `Congratulations on your wedding! Wishing you a lifetime of love, laughter, and shared adventures.`,
-            (g) => `Cheers to the two of you! May life together stay effortless — and may this (${g}) add a nice touch to it.`,
-            (g) => `Warmest wishes for a joyful and lasting marriage!`
+            'Congratulations on your wedding! Wishing you a lifetime of love, laughter, and shared adventures.',
+            'Cheers to the two of you! May life together stay effortless — and may this gift add a nice touch to it.',
+            'Warmest wishes for a joyful and lasting marriage!'
           ],
           housewarming: [
-            (g) => `Happy new home! May your new place always be filled with warmth, comfort, and great memories.`,
-            (g) => `Welcome to the new place! Skipping the clichés and bringing something actually handy (${g}) instead.`,
-            (g) => `Congratulations on moving in — wishing you happiness in your new home!`
+            'Happy new home! May your new place always be filled with warmth, comfort, and great memories.',
+            'Welcome to the new place! Skipping the clichés and bringing something actually handy instead.',
+            'Congratulations on moving in — wishing you happiness in your new home!'
           ],
           anniversary: [
-            (g) => `Happy Anniversary! Grateful for every moment we've shared — here's to many more together.`,
-            (g) => `Another year together and we still like each other! A little something (${g}) to celebrate us.`,
-            (g) => `Happy Anniversary! Thank you for being by my side.`
+            'Happy Anniversary! Grateful for every moment we\'ve shared — here\'s to many more together.',
+            'Another year together and we still like each other! A little something to celebrate us.',
+            'Happy Anniversary! Thank you for being by my side.'
           ],
           justbecause: [
-            (g) => `Just because I thought of you! Hope this little surprise (${g}) brings a smile to your face.`,
-            (g) => `Who needs an official occasion for a good idea? Enjoy this little upgrade (${g})!`,
-            (g) => `A small gift just to brighten your day!`
+            'Just because I thought of you! Hope this little surprise brings a smile to your face.',
+            'Who needs an official occasion for a good idea? Enjoy this little upgrade!',
+            'A small gift just to brighten your day!'
           ]
         }
       }
@@ -1250,7 +1253,7 @@
         clear: 'Leeren',
         dbInfo: (n) => `${n} Ideen bereit`,
         genders: { all: '✨ Egal', m: '👨 Mann / Junge', f: '👩 Frau / Mädchen' },
-        relations: { partner: '❤️ Partner/in', friend: '🥳 Freund/in', parents: '🏡 Eltern', sibling: '👫 Geschwister', colleague: '💼 Kollege/in', child: '🧒 Kind', grandparents: '🌟 Großeltern' },
+        relations: { partner: '❤️ Partner/in', friend: '🥳 Freund/in', parents: '🏡 Eltern', sibling: '👫 Geschwister', grandparents: '🌟 Großeltern', relative: '👨‍👩‍👧‍👦 Verwandte', colleague: '💼 Kollege/in', child: '🧒 Kind' },
         occasions: { birthday: '🎂 Geburtstag', christmas: '🎄 Weihnachten', newyear: '🎆 Silvester', wichteln: '🎅 Wichteln', wedding: '💍 Hochzeit', housewarming: '🏠 Einzug', anniversary: '💐 Jahrestag', justbecause: '✨ Einfach so' },
         hobbies: { auto: '🚗 Auto', tech: '📱 Technik', kitchen: '☕ Küche & Kaffee', grill: '🔥 Grill & Garten', sport: '🏋️ Sport', gaming: '🎮 Gaming', diy: '🔧 DIY & Werkzeug', cozy: '🕯️ Wellness & Cozy', travel: '✈️ Reisen', pets: '🐾 Haustiere', humor: '😂 Spaß & Humor' },
         steps: (s, minB, maxB) => [
@@ -1312,7 +1315,7 @@
         clear: 'Clear',
         dbInfo: (n) => `${n} ideas loaded`,
         genders: { all: '✨ Any', m: '👨 Man / Boy', f: '👩 Woman / Girl' },
-        relations: { partner: '❤️ Partner', friend: '🥳 Friend', parents: '🏡 Parents', sibling: '👫 Sibling', colleague: '💼 Colleague', child: '🧒 Child', grandparents: '🌟 Grandparents' },
+        relations: { partner: '❤️ Partner', friend: '🥳 Friend', parents: '🏡 Parents', sibling: '👫 Sibling', grandparents: '🌟 Grandparents', relative: '👨‍👩‍👧‍👦 Relatives', colleague: '💼 Colleague', child: '🧒 Child' },
         occasions: { birthday: '🎂 Birthday', christmas: '🎄 Christmas', newyear: '🎆 New Year', wichteln: '🎅 Secret Santa', wedding: '💍 Wedding', housewarming: '🏠 Housewarming', anniversary: '💐 Anniversary', justbecause: '✨ Just Because' },
         hobbies: { auto: '🚗 Cars', tech: '📱 Tech', kitchen: '☕ Kitchen & Coffee', grill: '🔥 BBQ & Garden', sport: '🏋️ Sports', gaming: '🎮 Gaming', diy: '🔧 DIY & Tools', cozy: '🕯️ Cozy & Spa', travel: '✈️ Travel', pets: '🐾 Pets', humor: '😂 Humor' },
         steps: (s, minB, maxB) => [
@@ -1374,7 +1377,7 @@
         clear: 'Очистить',
         dbInfo: (n) => `В базе ${n} идей`,
         genders: { all: '✨ Неважно', m: '👨 Мужчина / Мальчик', f: '👩 Женщина / Девочка' },
-        relations: { partner: '❤️ Партнёр', friend: '🥳 Друг / Подруга', parents: '🏡 Родители', sibling: '👫 Брат / Сестра', colleague: '💼 Коллега', child: '🧒 Ребёнок', grandparents: '🌟 Бабушка / Дедушка' },
+        relations: { partner: '❤️ Партнёр', friend: '🥳 Друг / Подруга', parents: '🏡 Родители', sibling: '👫 Брат / Сестра', grandparents: '🌟 Бабушка / Дедушка', relative: '👨‍👩‍👧‍👦 Родственники', colleague: '💼 Коллега', child: '🧒 Ребёнок' },
         occasions: { birthday: '🎂 День рождения', christmas: '🎄 Рождество', newyear: '🎆 Новый год', wichteln: '🎅 Тайный Санта', wedding: '💍 Свадьба', housewarming: '🏠 Новоселье', anniversary: '💐 Годовщина', justbecause: '✨ Просто так' },
         hobbies: { auto: '🚗 Авто', tech: '📱 Техника', kitchen: '☕ Кухня и кофе', grill: '🔥 Гриль и сад', sport: '🏋️ Спорт', gaming: '🎮 Гейминг', diy: '🔧 DIY и инструменты', cozy: '🕯️ Уют и релакс', travel: '✈️ Путешествия', pets: '🐾 Питомцы', humor: '😂 Юмор' },
         steps: (s, minB, maxB) => [
@@ -1436,7 +1439,7 @@
         clear: 'Temizle',
         dbInfo: (n) => `${n} fikir hazır`,
         genders: { all: '✨ Fark etmez', m: '👨 Erkek', f: '👩 Kadın' },
-        relations: { partner: '❤️ Sevgili / Eş', friend: '🥳 Arkadaş', parents: '🏡 Ebeveyn', sibling: '👫 Kardeş', colleague: '💼 İş arkadaşı', child: '🧒 Çocuk', grandparents: '🌟 Büyükanne/Baba' },
+        relations: { partner: '❤️ Sevgili / Eş', friend: '🥳 Arkadaş', parents: '🏡 Ebeveyn', sibling: '👫 Kardeş', grandparents: '🌟 Büyükanne/Baba', relative: '👨‍👩‍👧‍👦 Akraba', colleague: '💼 İş arkadaşı', child: '🧒 Çocuk' },
         occasions: { birthday: '🎂 Doğum Günü', christmas: '🎄 Noel', newyear: '🎆 Yılbaşı', wichteln: '🎅 Çekiliş', wedding: '💍 Düğün', housewarming: '🏠 Yeni Ev', anniversary: '💐 Yıl Dönümü', justbecause: '✨ İçimden Geldi' },
         hobbies: { auto: '🚗 Araba', tech: '📱 Teknoloji', kitchen: '☕ Mutfak & Kahve', grill: '🔥 Mangal & Bahçe', sport: '🏋️ Spor', gaming: '🎮 Oyun', diy: '🔧 El İşi & Alet', cozy: '🕯️ Keyif & Spa', travel: '✈️ Seyahat', pets: '🐾 Evcil Hayvan', humor: '😂 Mizah' },
         steps: (s, minB, maxB) => [
@@ -1498,7 +1501,7 @@
         clear: 'مسح',
         dbInfo: (n) => `${n} فكرة جاهزة`,
         genders: { all: '✨ الكل', m: '👨 رجل / ولد', f: '👩 امرأة / بنت' },
-        relations: { partner: '❤️ شريك/ة', friend: '🥳 صديق/ة', parents: '🏡 الوالدين', sibling: '👫 أخ / أخت', colleague: '💼 زميل/ة عمل', child: '🧒 طفل', grandparents: '🌟 الأجداد' },
+        relations: { partner: '❤️ شريك/ة', friend: '🥳 صديق/ة', parents: '🏡 الوالدين', sibling: '👫 أخ / أخت', grandparents: '🌟 الأجداد', relative: '👨‍👩‍👧‍👦 أقارب', colleague: '💼 زميل/ة عمل', child: '🧒 طفل' },
         occasions: { birthday: '🎂 عيد ميلاد', christmas: '🎄 عيد الميلاد', newyear: '🎆 رأس السنة', wichteln: '🎅 هدية مفاجئة', wedding: '💍 زفاف', housewarming: '🏠 منزل جديد', anniversary: '💐 ذكرى سنوية', justbecause: '✨ بدون مناسبة' },
         hobbies: { auto: '🚗 سيارات', tech: '📱 تقنية', kitchen: '☕ مطبخ وقهوة', grill: '🔥 شواء وحديقة', sport: '🏋️ رياضة', gaming: '🎮 ألعاب', diy: '🔧 أدوات يدوية', cozy: '🕯️ استرخاء', travel: '✈️ سفر', pets: '🐾 حيوانات أليفة', humor: '😂 مرح' },
         steps: (s, minB, maxB) => [
@@ -1560,7 +1563,7 @@
         clear: 'Wyczyść',
         dbInfo: (n) => `${n} pomysłów w bazie`,
         genders: { all: '✨ Obojętnie', m: '👨 Mężczyzna / Chłopiec', f: '👩 Kobieta / Dziewczynka' },
-        relations: { partner: '❤️ Partner/ka', friend: '🥳 Przyjaciel', parents: '🏡 Rodzice', sibling: '👫 Rodzeństwo', colleague: '💼 Kolega z pracy', child: '🧒 Dziecko', grandparents: '🌟 Dziadkowie' },
+        relations: { partner: '❤️ Partner/ka', friend: '🥳 Przyjaciel', parents: '🏡 Rodzice', sibling: '👫 Rodzeństwo', grandparents: '🌟 Dziadkowie', relative: '👨‍👩‍👧‍👦 Krewni', colleague: '💼 Kolega z pracy', child: '🧒 Dziecko' },
         occasions: { birthday: '🎂 Urodziny', christmas: '🎄 Święta', newyear: '🎆 Sylwester', wichteln: '🎅 Mikołajki', wedding: '💍 Ślub', housewarming: '🏠 Parapetówka', anniversary: '💐 Rocznica', justbecause: '✨ Bez okazji' },
         hobbies: { auto: '🚗 Auto', tech: '📱 Technologia', kitchen: '☕ Kuchnia i kawa', grill: '🔥 Grill i ogród', sport: '🏋️ Sport', gaming: '🎮 Gaming', diy: '🔧 Majsterkowanie', cozy: '🕯️ Relaks i dom', travel: '✈️ Podróże', pets: '🐾 Zwierzęta', humor: '😂 Humor' },
         steps: (s, minB, maxB) => [
@@ -1622,7 +1625,7 @@
         clear: 'Очистити',
         dbInfo: (n) => `У базі ${n} ідей`,
         genders: { all: '✨ Неважливо', m: '👨 Чоловік / Хлопчик', f: '👩 Жінка / Дівчинка' },
-        relations: { partner: '❤️ Партнер', friend: '🥳 Друг / Подруга', parents: '🏡 Батьки', sibling: '👫 Брат / Сестра', colleague: '💼 Колега', child: '🧒 Дитина', grandparents: '🌟 Дідусь / Бабуся' },
+        relations: { partner: '❤️ Партнер', friend: '🥳 Друг / Подруга', parents: '🏡 Батьки', sibling: '👫 Брат / Сестра', grandparents: '🌟 Дідусь / Бабуся', relative: '👨‍👩‍👧‍👦 Родичі', colleague: '💼 Колега', child: '🧒 Дитина' },
         occasions: { birthday: '🎂 День народження', christmas: '🎄 Різдво', newyear: '🎆 Новий рік', wichteln: '🎅 Таємний Санта', wedding: '💍 Весілля', housewarming: '🏠 Новосілля', anniversary: '💐 Річниця', justbecause: '✨ Просто так' },
         hobbies: { auto: '🚗 Авто', tech: '📱 Техніка', kitchen: '☕ Кухня і кава', grill: '🔥 Гриль і сад', sport: '🏋️ Спорт', gaming: '🎮 Геймінг', diy: '🔧 DIY та інструменти', cozy: '🕯️ Затишок і спа', travel: '✈️ Подорожі', pets: '🐾 Тварини', humor: '😂 Гумор' },
         steps: (s, minB, maxB) => [
@@ -1684,7 +1687,7 @@
         clear: 'Golește',
         dbInfo: (n) => `${n} idei pregătite`,
         genders: { all: '✨ Oricine', m: '👨 Bărbat / Băiat', f: '👩 Femeie / Fată' },
-        relations: { partner: '❤️ Partener/ă', friend: '🥳 Prieten/ă', parents: '🏡 Părinți', sibling: '👫 Frați', colleague: '💼 Coleg/ă', child: '🧒 Copil', grandparents: '🌟 Bunici' },
+        relations: { partner: '❤️ Partener/ă', friend: '🥳 Prieten/ă', parents: '🏡 Părinți', sibling: '👫 Frați', grandparents: '🌟 Bunici', relative: '👨‍👩‍👧‍👦 Rude', colleague: '💼 Coleg/ă', child: '🧒 Copil' },
         occasions: { birthday: '🎂 Zi de naștere', christmas: '🎄 Crăciun', newyear: '🎆 Revelion', wichteln: '🎅 Secret Santa', wedding: '💍 Nuntă', housewarming: '🏠 Casă nouă', anniversary: '💐 Aniversare', justbecause: '✨ Fără ocazie' },
         hobbies: { auto: '🚗 Auto', tech: '📱 Tehnologie', kitchen: '☕ Bucătărie & Cafea', grill: '🔥 Grătar & Grădină', sport: '🏋️ Sport', gaming: '🎮 Gaming', diy: '🔧 Bricolaj', cozy: '🕯️ Relaxare', travel: '✈️ Călătorii', pets: '🐾 Animale', humor: '😂 Umor' },
         steps: (s, minB, maxB) => [
@@ -1746,7 +1749,7 @@
         clear: 'Svuota',
         dbInfo: (n) => `${n} idee pronte`,
         genders: { all: '✨ Qualsiasi', m: '👨 Uomo / Ragazzo', f: '👩 Donna / Ragazza' },
-        relations: { partner: '❤️ Partner', friend: '🥳 Amico/a', parents: '🏡 Genitori', sibling: '👫 Fratelli', colleague: '💼 Collega', child: '🧒 Bambino/a', grandparents: '🌟 Nonni' },
+        relations: { partner: '❤️ Partner', friend: '🥳 Amico/a', parents: '🏡 Genitori', sibling: '👫 Fratelli', grandparents: '🌟 Nonni', relative: '👨‍👩‍👧‍👦 Parenti', colleague: '💼 Collega', child: '🧒 Bambino/a' },
         occasions: { birthday: '🎂 Compleanno', christmas: '🎄 Natale', newyear: '🎆 Capodanno', wichteln: '🎅 Secret Santa', wedding: '💍 Matrimonio', housewarming: '🏠 Nuova casa', anniversary: '💐 Anniversario', justbecause: '✨ Senza motivo' },
         hobbies: { auto: '🚗 Auto', tech: '📱 Tech', kitchen: '☕ Cucina & Caffè', grill: '🔥 BBQ & Giardino', sport: '🏋️ Sport', gaming: '🎮 Gaming', diy: '🔧 Fai da te', cozy: '🕯️ Relax & Casa', travel: '✈️ Viaggi', pets: '🐾 Animali', humor: '😂 Umorismo' },
         steps: (s, minB, maxB) => [
@@ -1990,9 +1993,19 @@
       $('corridor-text').textContent = t().corridor(minB, maxB);
     }
 
+    function getItemTextBlob(item) {
+      const tStr = typeof item.title === 'string'
+        ? item.title
+        : `${item.title?.de || ''} ${item.title?.ru || ''} ${item.title?.en || ''}`;
+      const rStr = typeof item.reason === 'string'
+        ? item.reason
+        : `${item.reason?.de || ''} ${item.reason?.ru || ''} ${item.reason?.en || ''}`;
+      return `${item.query || ''} ${tStr} ${rStr}`.toLowerCase();
+    }
+
     function matchesAntiFilter(item) {
       if (!state.anti.size) return false;
-      const blob = `${item.query || ''} ${item.title?.de || ''} ${item.title?.ru || ''} ${item.title?.en || ''} ${item.reason?.de || ''} ${item.reason?.ru || ''}`.toLowerCase();
+      const blob = getItemTextBlob(item);
       for (const key of state.anti) {
         const rule = ANTI_RULES[key];
         if (!rule) continue;
@@ -2047,7 +2060,13 @@
           const dist = Math.min(Math.abs(item.price - minB), Math.abs(item.price - maxB));
           score += Math.max(0, 22 - dist * 0.6);
         }
-        if (item.relations && item.relations.includes(state.relation)) score += 16;
+        if (item.relations) {
+          if (state.relation === 'relative') {
+            if (item.relations.some(r => ['relative', 'parents', 'sibling', 'grandparents'].includes(r))) score += 16;
+          } else if (item.relations.includes(state.relation)) {
+            score += 16;
+          }
+        }
         if (item.occasions && item.occasions.includes(state.occasion)) score += 14;
         if (state.hobbies.size > 0 && item.hobbies) {
           let matched = 0;
@@ -2055,7 +2074,7 @@
           score += matched * 22;
         }
         if (tokens.length) {
-          const blob = `${item.query} ${item.title.de} ${item.title.ru || ''} ${item.title.en || ''} ${item.reason.de} ${item.reason.ru || ''}`.toLowerCase();
+          const blob = getItemTextBlob(item);
           tokens.forEach(tok => { if (blob.includes(tok)) score += 28; });
         }
         if (recentlyShown.has(item.id)) score -= 26;
@@ -2137,14 +2156,57 @@
       }).join('');
     }
 
-    function replaceSingleCard(idx) {
+    async function replaceSingleCard(idx, btnEl) {
       if (idx < 0 || idx >= currentPicks.length) return;
       const old = currentPicks[idx];
       if (old && old.id) recentlyShown.add(old.id);
       const excludeIds = new Set(currentPicks.map(p => p.id));
-      const [nextItem] = scoreAndPickLocal('', 1, excludeIds);
-      if (!nextItem) return;
-      currentPicks[idx] = nextItem;
+      const shownTitles = currentPicks.map(p => p.title).filter(Boolean);
+
+      if (old && old.isAi) {
+        let nextItem = null;
+        while (aiReplacePool.length) {
+          const cand = aiReplacePool.shift();
+          if (cand && !shownTitles.includes(cand.title) && !matchesAntiFilter(cand)) {
+            nextItem = cand;
+            break;
+          }
+        }
+        if (!nextItem) {
+          if (btnEl) {
+            btnEl.disabled = true;
+            btnEl.textContent = '⏳ ...';
+          }
+          try {
+            const avoidTxt = `Bitte diese bereits gezeigten Ideen NICHT wiederholen: ${shownTitles.join(', ')}.`;
+            const fresh = await fetchLiveAIItems([lastAiPrompt, avoidTxt].filter(Boolean).join(' '));
+            const unique = fresh.filter(it => !shownTitles.includes(it.title));
+            if (unique.length) {
+              nextItem = unique.shift();
+              aiReplacePool.push(...unique);
+            }
+          } catch {
+            // Silent fallback to local DB below
+          }
+        }
+        if (nextItem) {
+          nextItem.matchPct = old.matchPct || 94;
+          currentPicks[idx] = nextItem;
+          renderGiftCards(currentPicks, $('gift-list'), true);
+          showToast(t().replaced);
+          return;
+        }
+      }
+
+      const [nextLocal] = scoreAndPickLocal('', 1, excludeIds);
+      if (!nextLocal) {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = t().replaceBtn;
+        }
+        return;
+      }
+      currentPicks[idx] = nextLocal;
       renderGiftCards(currentPicks, $('gift-list'), true);
       showToast(t().replaced);
     }
@@ -2164,8 +2226,7 @@
         btn.classList.toggle('active', btn.dataset.cardlang === activeCardLang)
       );
 
-      $('cardmsg-list').innerHTML = occList.map((fn, i) => {
-        const text = fn(activeCardGiftTitle || 'Geschenk');
+      $('cardmsg-list').innerHTML = occList.map((text, i) => {
         const encoded = encodeURIComponent(text);
         return `
           <div class="cardmsg-item">
@@ -2207,17 +2268,24 @@
       if (!res.ok) throw new Error('API unavailable');
       const data = await res.json();
       if (!Array.isArray(data.items) || !data.items.length) throw new Error('Empty AI items');
-      return data.items.map((it, idx) => ({
+      const formatted = data.items.map((it, idx) => ({
         ...it,
         matchPct: Math.max(90, 99 - idx * 2),
         isAi: true
       }));
+      if (state.anti.size > 0) {
+        const clean = formatted.filter(it => !matchesAntiFilter(it));
+        if (clean.length > 0) return clean;
+      }
+      return formatted;
     }
 
     async function runThinkingAndShow(durationMs = 1800) {
       const tr = t();
       const { minB, maxB } = getBudgetBounds();
       state.prompt = $('main-hint').value.trim();
+      aiReplacePool = [];
+      lastAiPrompt = state.prompt;
 
       $('modal-results').classList.add('open');
       $('phase-thinking').style.display = 'block';
@@ -2287,6 +2355,8 @@
       const tr = t();
       const typed = $('modal-ai-input').value.trim() || state.prompt;
       const extra = [typed, refineOverride].filter(Boolean).join('. ');
+      aiReplacePool = [];
+      lastAiPrompt = extra;
       $('ai-status').textContent = tr.aiLoading;
       $('btn-live-ai').disabled = true;
 
@@ -2382,7 +2452,7 @@
 
       const replaceBtn = e.target.closest('[data-replace-idx]');
       if (replaceBtn) {
-        replaceSingleCard(Number(replaceBtn.dataset.replaceIdx));
+        replaceSingleCard(Number(replaceBtn.dataset.replaceIdx), replaceBtn);
         return;
       }
 
