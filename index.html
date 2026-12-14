@@ -818,7 +818,7 @@
           <a class="seo-link" href="/geschenke">Alle Ratgeber →</a>
         </div>
       </details>
-      <details>
+      <details open>
         <summary>❓ Häufige Fragen zum KI-Geschenkfinder</summary>
         <div class="seo-faq-list">
           <div><strong>Wie funktioniert der KI-Geschenkfinder?</strong>Wähle Alter, Beziehung, Anlass, Hobbys und Budget. Unsere KI prüft passende Ideen und zeigt dir 5 Treffer mit Amazon.de-Bewertungsfilter (4★+).</div>
@@ -831,8 +831,8 @@
     <footer>
       <div id="t-disclosure">* Als Amazon-Partner verdiene ich an qualifizierten Verkäufen (Tag: kigeschenkfinder-21). Für dich entstehen keine Mehrkosten.</div>
       <div class="foot-links">
-        <a class="link-btn" href="/impressum" rel="nofollow">Impressum</a>
-        <a class="link-btn" href="/datenschutz" rel="nofollow">Datenschutz</a>
+        <a class="link-btn" href="/impressum">Impressum</a>
+        <a class="link-btn" href="/datenschutz">Datenschutz</a>
         <span id="db-count-badge"></span>
       </div>
     </footer>
@@ -935,7 +935,7 @@
         : [navigator.language || 'de'];
       for (const raw of navLangs) {
         const code = String(raw || '').toLowerCase().slice(0, 2);
-        if (SUPPORTED_LANGS.includes(code)) return code;
+        if (code !== 'en' && SUPPORTED_LANGS.includes(code)) return code;
       }
       return 'de';
     }
