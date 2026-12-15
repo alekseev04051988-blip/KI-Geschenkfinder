@@ -503,12 +503,29 @@
     }
     .gift-title { font-weight: 800; font-size: 0.98rem; margin: 0 0 3px; }
     .gift-reason { font-size: 0.84rem; color: var(--muted); margin: 0; }
+    .price-hint {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+      margin-top: 7px; font-size: 0.74rem; color: var(--muted);
+    }
+    .price-pill {
+      font-weight: 800; color: var(--text);
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 2px 8px; border-radius: 999px;
+    }
+    .budget-ok {
+      font-weight: 700; color: #059669;
+    }
+    [data-theme="dark"] .budget-ok { color: #34d399; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .budget-ok { color: #34d399; }
+    }
     .gift-actions { display: flex; align-items: center; gap: 8px; }
     .amz-btn {
       flex: 1; text-decoration: none; text-align: center;
       background: var(--amz); color: var(--amz-text);
-      font-weight: 800; font-size: 0.86rem; padding: 11px 14px;
+      font-weight: 800; font-size: 0.83rem; padding: 11px 12px;
       border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      line-height: 1.25;
     }
     .act-btn {
       width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
@@ -923,7 +940,22 @@
     const AFFILIATE_TAG = 'kigeschenkfinder-21';
     const STORAGE_FAV_KEY = 'ki_geschenkfinder_favs_v3';
     const THEME_STORAGE_KEY = 'ki_gf_theme_v2';
+    const PWA_DISMISSED_KEY = 'ki_gf_pwa_dismissed_v1';
+    const VISITS_STORAGE_KEY = 'ki_gf_visits_v1';
+    const UTM_SESSION_KEY = 'ki_gf_utm_v1';
     const SUPPORTED_LANGS = ['de', 'en', 'ru', 'tr', 'ar', 'pl', 'uk', 'ro', 'it'];
+
+    const RELATION_DEFAULT_AGE = {
+      parents: 58,
+      grandparents: 72,
+      colleague: 38
+    };
+
+    const ROMANTIC_WORDS = [
+      'romantisch', 'romantic', 'романтич', 'abend zu zweit', 'abende zu zweit',
+      'zu zweit', 'candlelight', 'date night', 'date-night', 'liebes', 'verliebt',
+      'für paare', 'свидани', 'для двоих', 'влюблён', 'влюблен', 'couples'
+    ];
 
     localStorage.removeItem('ki_gf_theme');
 
@@ -938,6 +970,48 @@
         if (code !== 'en' && SUPPORTED_LANGS.includes(code)) return code;
       }
       return 'de';
+    }
+
+    function captureUtmParams() {
+      const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+      let stored = {};
+      try { stored = JSON.parse(sessionStorage.getItem(UTM_SESSION_KEY) || '{}'); } catch {}
+      const params = new URLSearchParams(window.location.search);
+      let foundInUrl = false;
+      const fresh = {};
+      keys.forEach(k => {
+        const v = params.get(k);
+        if (v && v.trim()) {
+          fresh[k] = v.trim().slice(0, 60);
+          foundInUrl = true;
+        }
+      });
+      if (foundInUrl) {
+        try { sessionStorage.setItem(UTM_SESSION_KEY, JSON.stringify(fresh)); } catch {}
+        return fresh;
+      }
+      if (Object.keys(stored).length) return stored;
+      try {
+        if (document.referrer) {
+          const refHost = new URL(document.referrer).hostname.replace(/^www\./, '');
+          if (refHost && refHost !== window.location.hostname) {
+            const refObj = { utm_source: refHost.slice(0, 40), utm_medium: 'referral' };
+            sessionStorage.setItem(UTM_SESSION_KEY, JSON.stringify(refObj));
+            return refObj;
+          }
+        }
+      } catch {}
+      return {};
+    }
+
+    const activeUtm = captureUtmParams();
+
+    function getUtmSubtag() {
+      const parts = [activeUtm.utm_source, activeUtm.utm_campaign, activeUtm.utm_content]
+        .filter(Boolean)
+        .map(s => String(s).toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, ''))
+        .filter(Boolean);
+      return parts.join('_').slice(0, 64);
     }
 
     const FALLBACK_GIFTS = [{"id": "kid01", "emoji": "🧲", "gender": "all", "minAge": 3, "maxAge": 10, "price": 28, "adultOnly": false, "relations": ["child", "sibling", "friend"], "occasions": ["birthday", "christmas", "justbecause"], "hobbies": ["diy", "cozy"], "query": "Magnetbausteine Kinder Lernspielzeug", "title": {"de": "Magnetbausteine Kreativ-Set", "ru": "Набор магнитного конструктора", "en": "Magnetic Building Tiles Set"}, "reason": {"de": "Fördert räumliches Denken und beschäftigt Kinder stundenlang kreativ.", "ru": "Развивает пространственное мышление и увлекает ребёнка на часы.", "en": "Boosts spatial thinking and keeps kids creatively engaged for hours."}}, {"id": "kid02", "emoji": "🌌", "gender": "all", "minAge": 3, "maxAge": 14, "price": 22, "adultOnly": false, "relations": ["child", "sibling", "friend"], "occasions": ["birthday", "christmas", "justbecause"], "hobbies": ["cozy", "tech"], "query": "Sternenhimmel Projektor Nachtlicht Kinder", "title": {"de": "Galaxie-Nachtlicht Projektor", "ru": "Ночник-проектор звёздного неба", "en": "Galaxy Star Nightlight Projector"}, "reason": {"de": "Verwandelt das Kinderzimmer abends in einen magischen Sternenhimmel.", "ru": "Превращает детскую комнату вечером в волшебное звёздное небо.", "en": "Turns the bedroom ceiling into a soothing starry galaxy at night."}}, {"id": "teen01", "emoji": "🌈", "gender": "all", "minAge": 12, "maxAge": 22, "price": 22, "adultOnly": false, "relations": ["child", "sibling", "friend"], "occasions": ["birthday", "christmas", "justbecause"], "hobbies": ["tech", "cozy", "gaming"], "query": "LED Strip RGBIC App Steuerung Zimmer", "title": {"de": "Smarte RGBIC LED-Lichterkette", "ru": "Умная адресная LED-лента в комнату", "en": "Smart RGBIC LED Strip Lights"}, "reason": {"de": "Reagiert auf Musik und verleiht dem Zimmer sofort modernen Vibe.", "ru": "Реагирует на музыку и мгновенно преображает комнату.", "en": "Syncs to music and instantly upgrades room ambiance."}}, {"id": "teen05", "emoji": "🔋", "gender": "all", "minAge": 13, "maxAge": 60, "price": 29, "adultOnly": false, "relations": ["child", "sibling", "friend", "partner", "colleague"], "occasions": ["birthday", "christmas", "justbecause"], "hobbies": ["tech", "travel"], "query": "Mini Powerbank USB C Schnellladen 10000mAh", "title": {"de": "Kompakte Schnelllade-Powerbank", "ru": "Компактный пауэрбанк с быстрой зарядкой", "en": "Compact Fast-Charge Power Bank"}, "reason": {"de": "Passt in jede Jackentasche und rettet zuverlässig vor leerem Akku.", "ru": "Помещается в карман и всегда спасает от севшего телефона.", "en": "Fits any pocket and rescues low batteries on the go."}}, {"id": "auto01", "emoji": "💨", "gender": "all", "minAge": 18, "maxAge": 70, "price": 49, "adultOnly": false, "relations": ["partner", "friend", "parents", "sibling", "colleague", "grandparents"], "occasions": ["birthday", "christmas", "justbecause"], "hobbies": ["auto", "tech", "diy"], "query": "Akku Luftpumpe Auto Kompressor Digital", "title": {"de": "Digitaler Akku-Minikompressor", "ru": "Портативный электронасос-компрессор", "en": "Cordless Digital Tire Inflator"}, "reason": {"de": "Prüft und füllt Auto-, Fahrrad- und Rollerreifen in Sekunden auf.", "ru": "Подкачивает колёса авто, велосипеда и самоката за секунды без проводов.", "en": "Checks and inflates car, bike, and scooter tires effortlessly."}}];
@@ -973,6 +1047,7 @@
     };
 
     let GIFTS_DB = [...FALLBACK_GIFTS];
+    let dbLoadedFromJson = false;
     let recentlyShown = new Set();
     let currentPicks = [];
     let aiReplacePool = [];
@@ -980,6 +1055,8 @@
     let currentLang = detectInitialLang();
     let activeCardGiftTitle = '';
     let activeCardLang = 'de';
+    let ageManuallyChanged = false;
+    let revealPwaAfterSearch = () => {};
 
     const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -1236,7 +1313,12 @@
         aiLoading: '⏳ Live-KI denkt nach...',
         aiReady: '✅ 5 frische Live-KI Ideen generiert!',
         aiFallback: '✨ Smart-Auswahl lokal verfeinert.',
-        amzBtn: 'Auf Amazon.de ansehen *',
+        amzProductBtn: 'Auf Amazon.de ansehen *',
+        amzSearchBtn: 'Passende Produkte auf Amazon.de ansehen *',
+        priceRange: (a, b) => `ca. ${a}–${b} €`,
+        budgetRange: (a, b) => `Dein Budget: ${a}–${b} €`,
+        priceNote: 'Richtwert · Aktueller Preis auf Amazon.de',
+        inBudget: '✓ im Budget',
         match: (p) => `${p}% Match`,
         aiTag: 'Live-KI ✨',
         replaceBtn: '🔄 Andere Idee',
@@ -1251,7 +1333,7 @@
         favTitle: '❤️ Deine Merkliste',
         favEmpty: 'Noch keine Geschenkideen gemerkt. Tippe auf ❤️ bei einer Empfehlung.',
         clear: 'Leeren',
-        dbInfo: (n) => `${n} Ideen bereit`,
+        dbInfo: (n) => n >= 100 ? `über ${Math.floor(n / 50) * 50} Ideen` : `${n} Ideen bereit`,
         genders: { all: '✨ Egal', m: '👨 Mann / Junge', f: '👩 Frau / Mädchen' },
         relations: { partner: '❤️ Partner/in', friend: '🥳 Freund/in', parents: '🏡 Eltern', sibling: '👫 Geschwister', grandparents: '🌟 Großeltern', relative: '👨‍👩‍👧‍👦 Verwandte', colleague: '💼 Kollege/in', child: '🧒 Kind' },
         occasions: { birthday: '🎂 Geburtstag', christmas: '🎄 Weihnachten', newyear: '🎆 Silvester', wichteln: '🎅 Wichteln', wedding: '💍 Hochzeit', housewarming: '🏠 Einzug', anniversary: '💐 Jahrestag', justbecause: '✨ Einfach so' },
@@ -1298,7 +1380,12 @@
         aiLoading: '⏳ Live AI is thinking...',
         aiReady: '✅ 5 fresh Live AI ideas generated!',
         aiFallback: '✨ Refined locally.',
-        amzBtn: 'View on Amazon.de *',
+        amzProductBtn: 'View on Amazon.de *',
+        amzSearchBtn: 'View matching products on Amazon.de *',
+        priceRange: (a, b) => `approx. €${a}–€${b}`,
+        budgetRange: (a, b) => `Your budget: €${a}–€${b}`,
+        priceNote: 'Estimate · Current price on Amazon.de',
+        inBudget: '✓ within budget',
         match: (p) => `${p}% Match`,
         aiTag: 'Live AI ✨',
         replaceBtn: '🔄 Swap idea',
@@ -1313,7 +1400,7 @@
         favTitle: '❤️ Saved Wishlist',
         favEmpty: 'No saved gifts yet. Tap ❤️ on any recommendation.',
         clear: 'Clear',
-        dbInfo: (n) => `${n} ideas loaded`,
+        dbInfo: (n) => n >= 100 ? `${Math.floor(n / 50) * 50}+ gift ideas` : `${n} ideas loaded`,
         genders: { all: '✨ Any', m: '👨 Man / Boy', f: '👩 Woman / Girl' },
         relations: { partner: '❤️ Partner', friend: '🥳 Friend', parents: '🏡 Parents', sibling: '👫 Sibling', grandparents: '🌟 Grandparents', relative: '👨‍👩‍👧‍👦 Relatives', colleague: '💼 Colleague', child: '🧒 Child' },
         occasions: { birthday: '🎂 Birthday', christmas: '🎄 Christmas', newyear: '🎆 New Year', wichteln: '🎅 Secret Santa', wedding: '💍 Wedding', housewarming: '🏠 Housewarming', anniversary: '💐 Anniversary', justbecause: '✨ Just Because' },
@@ -1360,7 +1447,12 @@
         aiLoading: '⏳ Живой ИИ придумывает идеи...',
         aiReady: '✅ Сгенерировано 5 свежих идей от ИИ!',
         aiFallback: '✨ Подборка уточнена локально.',
-        amzBtn: 'Смотреть на Amazon.de *',
+        amzProductBtn: 'Смотреть на Amazon.de *',
+        amzSearchBtn: 'Подходящие товары на Amazon.de *',
+        priceRange: (a, b) => `ок. ${a}–${b} €`,
+        budgetRange: (a, b) => `Твой бюджет: ${a}–${b} €`,
+        priceNote: 'Ориентир · Актуальная цена на Amazon.de',
+        inBudget: '✓ в рамках бюджета',
         match: (p) => `Совпадение ${p}%`,
         aiTag: 'Живой ИИ ✨',
         replaceBtn: '🔄 Заменить',
@@ -1375,7 +1467,7 @@
         favTitle: '❤️ Избранное',
         favEmpty: 'Список пока пуст. Нажми ❤️ на понравившейся идее.',
         clear: 'Очистить',
-        dbInfo: (n) => `В базе ${n} идей`,
+        dbInfo: (n) => n >= 100 ? `более ${Math.floor(n / 50) * 50} идей` : `В базе ${n} идей`,
         genders: { all: '✨ Неважно', m: '👨 Мужчина / Мальчик', f: '👩 Женщина / Девочка' },
         relations: { partner: '❤️ Партнёр', friend: '🥳 Друг / Подруга', parents: '🏡 Родители', sibling: '👫 Брат / Сестра', grandparents: '🌟 Бабушка / Дедушка', relative: '👨‍👩‍👧‍👦 Родственники', colleague: '💼 Коллега', child: '🧒 Ребёнок' },
         occasions: { birthday: '🎂 День рождения', christmas: '🎄 Рождество', newyear: '🎆 Новый год', wichteln: '🎅 Тайный Санта', wedding: '💍 Свадьба', housewarming: '🏠 Новоселье', anniversary: '💐 Годовщина', justbecause: '✨ Просто так' },
@@ -1422,7 +1514,12 @@
         aiLoading: '⏳ Canlı Yapay Zeka düşünüyor...',
         aiReady: '✅ 5 yeni Yapay Zeka fikri üretildi!',
         aiFallback: '✨ Akıllı liste yerel olarak güncellendi.',
-        amzBtn: 'Amazon.de\'de gör *',
+        amzProductBtn: 'Amazon.de\'de gör *',
+        amzSearchBtn: 'Uygun ürünleri Amazon.de\'de gör *',
+        priceRange: (a, b) => `yakl. ${a}–${b} €`,
+        budgetRange: (a, b) => `Bütçen: ${a}–${b} €`,
+        priceNote: 'Tahmini · Güncel fiyat Amazon.de\'de',
+        inBudget: '✓ bütçe dahilinde',
         match: (p) => `%${p} Uyum`,
         aiTag: 'Canlı YZ ✨',
         replaceBtn: '🔄 Değiştir',
@@ -1437,7 +1534,7 @@
         favTitle: '❤️ Favori Listen',
         favEmpty: 'Henüz kaydedilen hediye yok. Beğendiklerine ❤️ dokun.',
         clear: 'Temizle',
-        dbInfo: (n) => `${n} fikir hazır`,
+        dbInfo: (n) => n >= 100 ? `${Math.floor(n / 50) * 50}+ fikir` : `${n} fikir hazır`,
         genders: { all: '✨ Fark etmez', m: '👨 Erkek', f: '👩 Kadın' },
         relations: { partner: '❤️ Sevgili / Eş', friend: '🥳 Arkadaş', parents: '🏡 Ebeveyn', sibling: '👫 Kardeş', grandparents: '🌟 Büyükanne/Baba', relative: '👨‍👩‍👧‍👦 Akraba', colleague: '💼 İş arkadaşı', child: '🧒 Çocuk' },
         occasions: { birthday: '🎂 Doğum Günü', christmas: '🎄 Noel', newyear: '🎆 Yılbaşı', wichteln: '🎅 Çekiliş', wedding: '💍 Düğün', housewarming: '🏠 Yeni Ev', anniversary: '💐 Yıl Dönümü', justbecause: '✨ İçimden Geldi' },
@@ -1484,7 +1581,12 @@
         aiLoading: '⏳ الذكاء الاصطناعي يفكر...',
         aiReady: '✅ تم توليد 5 أفكار جديدة بالذكاء الاصطناعي!',
         aiFallback: '✨ تم تحديث القائمة محلياً.',
-        amzBtn: 'عرض على Amazon.de *',
+        amzProductBtn: 'عرض على Amazon.de *',
+        amzSearchBtn: 'عرض منتجات مناسبة على Amazon.de *',
+        priceRange: (a, b) => `تقريباً ${a}–${b} €`,
+        budgetRange: (a, b) => `ميزانيتك: ${a}–${b} €`,
+        priceNote: 'تقديري · السعر الحالي على Amazon.de',
+        inBudget: '✓ ضمن الميزانية',
         match: (p) => `توافق ${p}%`,
         aiTag: 'ذكاء اصطناعي ✨',
         replaceBtn: '🔄 استبدال',
@@ -1499,7 +1601,7 @@
         favTitle: '❤️ قائمة المفضلة',
         favEmpty: 'لا توجد هدايا محفوظة بعد. اضغط على ❤️ لحفظ أي فكرة.',
         clear: 'مسح',
-        dbInfo: (n) => `${n} فكرة جاهزة`,
+        dbInfo: (n) => n >= 100 ? `أكثر من ${Math.floor(n / 50) * 50} فكرة` : `${n} فكرة جاهزة`,
         genders: { all: '✨ الكل', m: '👨 رجل / ولد', f: '👩 امرأة / بنت' },
         relations: { partner: '❤️ شريك/ة', friend: '🥳 صديق/ة', parents: '🏡 الوالدين', sibling: '👫 أخ / أخت', grandparents: '🌟 الأجداد', relative: '👨‍👩‍👧‍👦 أقارب', colleague: '💼 زميل/ة عمل', child: '🧒 طفل' },
         occasions: { birthday: '🎂 عيد ميلاد', christmas: '🎄 عيد الميلاد', newyear: '🎆 رأس السنة', wichteln: '🎅 هدية مفاجئة', wedding: '💍 زفاف', housewarming: '🏠 منزل جديد', anniversary: '💐 ذكرى سنوية', justbecause: '✨ بدون مناسبة' },
@@ -1546,7 +1648,12 @@
         aiLoading: '⏳ Live AI myśli...',
         aiReady: '✅ Wygenerowano 5 świeżych pomysłów AI!',
         aiFallback: '✨ Lista dopasowana lokalnie.',
-        amzBtn: 'Zobacz na Amazon.de *',
+        amzProductBtn: 'Zobacz na Amazon.de *',
+        amzSearchBtn: 'Zobacz pasujące produkty na Amazon.de *',
+        priceRange: (a, b) => `ok. ${a}–${b} €`,
+        budgetRange: (a, b) => `Twój budżet: ${a}–${b} €`,
+        priceNote: 'Orientacyjnie · Aktualna cena na Amazon.de',
+        inBudget: '✓ w budżecie',
         match: (p) => `${p}% dopasowania`,
         aiTag: 'Live AI ✨',
         replaceBtn: '🔄 Zmień',
@@ -1561,7 +1668,7 @@
         favTitle: '❤️ Ulubione',
         favEmpty: 'Brak zapisanych prezentów. Kliknij ❤️ przy wybranym pomyśle.',
         clear: 'Wyczyść',
-        dbInfo: (n) => `${n} pomysłów w bazie`,
+        dbInfo: (n) => n >= 100 ? `ponad ${Math.floor(n / 50) * 50} pomysłów` : `${n} pomysłów w bazie`,
         genders: { all: '✨ Obojętnie', m: '👨 Mężczyzna / Chłopiec', f: '👩 Kobieta / Dziewczynka' },
         relations: { partner: '❤️ Partner/ka', friend: '🥳 Przyjaciel', parents: '🏡 Rodzice', sibling: '👫 Rodzeństwo', grandparents: '🌟 Dziadkowie', relative: '👨‍👩‍👧‍👦 Krewni', colleague: '💼 Kolega z pracy', child: '🧒 Dziecko' },
         occasions: { birthday: '🎂 Urodziny', christmas: '🎄 Święta', newyear: '🎆 Sylwester', wichteln: '🎅 Mikołajki', wedding: '💍 Ślub', housewarming: '🏠 Parapetówka', anniversary: '💐 Rocznica', justbecause: '✨ Bez okazji' },
@@ -1608,7 +1715,12 @@
         aiLoading: '⏳ Живий ШІ думає...',
         aiReady: '✅ Згенеровано 5 свіжих ідей від ШІ!',
         aiFallback: '✨ Підбірку уточнено локально.',
-        amzBtn: 'Дивитись на Amazon.de *',
+        amzProductBtn: 'Дивитись на Amazon.de *',
+        amzSearchBtn: 'Відповідні товари на Amazon.de *',
+        priceRange: (a, b) => `бл. ${a}–${b} €`,
+        budgetRange: (a, b) => `Твій бюджет: ${a}–${b} €`,
+        priceNote: 'Орієнтир · Актуальна ціна на Amazon.de',
+        inBudget: '✓ у межах бюджету',
         match: (p) => `Збіг ${p}%`,
         aiTag: 'Живий ШІ ✨',
         replaceBtn: '🔄 Замінити',
@@ -1623,7 +1735,7 @@
         favTitle: '❤️ Обране',
         favEmpty: 'Список порожній. Натисни ❤️ на ідеї, яка сподобалась.',
         clear: 'Очистити',
-        dbInfo: (n) => `У базі ${n} ідей`,
+        dbInfo: (n) => n >= 100 ? `понад ${Math.floor(n / 50) * 50} ідей` : `У базі ${n} ідей`,
         genders: { all: '✨ Неважливо', m: '👨 Чоловік / Хлопчик', f: '👩 Жінка / Дівчинка' },
         relations: { partner: '❤️ Партнер', friend: '🥳 Друг / Подруга', parents: '🏡 Батьки', sibling: '👫 Брат / Сестра', grandparents: '🌟 Дідусь / Бабуся', relative: '👨‍👩‍👧‍👦 Родичі', colleague: '💼 Колега', child: '🧒 Дитина' },
         occasions: { birthday: '🎂 День народження', christmas: '🎄 Різдво', newyear: '🎆 Новий рік', wichteln: '🎅 Таємний Санта', wedding: '💍 Весілля', housewarming: '🏠 Новосілля', anniversary: '💐 Річниця', justbecause: '✨ Просто так' },
@@ -1670,7 +1782,12 @@
         aiLoading: '⏳ Live AI gândește...',
         aiReady: '✅ 5 idei noi generate de AI!',
         aiFallback: '✨ Selecție rafinată local.',
-        amzBtn: 'Vezi pe Amazon.de *',
+        amzProductBtn: 'Vezi pe Amazon.de *',
+        amzSearchBtn: 'Vezi produse potrivite pe Amazon.de *',
+        priceRange: (a, b) => `cca. ${a}–${b} €`,
+        budgetRange: (a, b) => `Bugetul tău: ${a}–${b} €`,
+        priceNote: 'Estimativ · Prețul actual pe Amazon.de',
+        inBudget: '✓ în buget',
         match: (p) => `${p}% Potrivire`,
         aiTag: 'Live AI ✨',
         replaceBtn: '🔄 Înlocuiește',
@@ -1685,7 +1802,7 @@
         favTitle: '❤️ Lista ta de favorite',
         favEmpty: 'Niciun cadou salvat încă. Apasă ❤️ pe o idee preferată.',
         clear: 'Golește',
-        dbInfo: (n) => `${n} idei pregătite`,
+        dbInfo: (n) => n >= 100 ? `peste ${Math.floor(n / 50) * 50} idei` : `${n} idei pregătite`,
         genders: { all: '✨ Oricine', m: '👨 Bărbat / Băiat', f: '👩 Femeie / Fată' },
         relations: { partner: '❤️ Partener/ă', friend: '🥳 Prieten/ă', parents: '🏡 Părinți', sibling: '👫 Frați', grandparents: '🌟 Bunici', relative: '👨‍👩‍👧‍👦 Rude', colleague: '💼 Coleg/ă', child: '🧒 Copil' },
         occasions: { birthday: '🎂 Zi de naștere', christmas: '🎄 Crăciun', newyear: '🎆 Revelion', wichteln: '🎅 Secret Santa', wedding: '💍 Nuntă', housewarming: '🏠 Casă nouă', anniversary: '💐 Aniversare', justbecause: '✨ Fără ocazie' },
@@ -1732,7 +1849,12 @@
         aiLoading: '⏳ Live IA sta pensando...',
         aiReady: '✅ 5 nuove idee IA generate!',
         aiFallback: '✨ Selezione affinata localmente.',
-        amzBtn: 'Vedi su Amazon.de *',
+        amzProductBtn: 'Vedi su Amazon.de *',
+        amzSearchBtn: 'Vedi prodotti adatti su Amazon.de *',
+        priceRange: (a, b) => `ca. ${a}–${b} €`,
+        budgetRange: (a, b) => `Il tuo budget: ${a}–${b} €`,
+        priceNote: 'Indicativo · Prezzo attuale su Amazon.de',
+        inBudget: '✓ nel budget',
         match: (p) => `${p}% Match`,
         aiTag: 'Live IA ✨',
         replaceBtn: '🔄 Cambia',
@@ -1747,7 +1869,7 @@
         favTitle: '❤️ I tuoi preferiti',
         favEmpty: 'Nessun regalo salvato. Tocca ❤️ su un\'idea che ti piace.',
         clear: 'Svuota',
-        dbInfo: (n) => `${n} idee pronte`,
+        dbInfo: (n) => n >= 100 ? `oltre ${Math.floor(n / 50) * 50} idee` : `${n} idee pronte`,
         genders: { all: '✨ Qualsiasi', m: '👨 Uomo / Ragazzo', f: '👩 Donna / Ragazza' },
         relations: { partner: '❤️ Partner', friend: '🥳 Amico/a', parents: '🏡 Genitori', sibling: '👫 Fratelli', grandparents: '🌟 Nonni', relative: '👨‍👩‍👧‍👦 Parenti', colleague: '💼 Collega', child: '🧒 Bambino/a' },
         occasions: { birthday: '🎂 Compleanno', christmas: '🎄 Natale', newyear: '🎆 Capodanno', wichteln: '🎅 Secret Santa', wedding: '💍 Matrimonio', housewarming: '🏠 Nuova casa', anniversary: '💐 Anniversario', justbecause: '✨ Senza motivo' },
@@ -1767,24 +1889,121 @@
 
     function applyUrlPresets() {
       const p = new URLSearchParams(window.location.search);
-      const lang = p.get('lang');
+      const norm = (val) => String(val || '').trim().toLowerCase();
+
+      const lang = norm(p.get('lang'));
       if (lang && SUPPORTED_LANGS.includes(lang)) currentLang = lang;
-      const gender = p.get('gender');
-      if (gender && ['all', 'm', 'f'].includes(gender)) state.gender = gender;
-      const age = Number(p.get('age'));
-      if (Number.isFinite(age) && age >= 3 && age <= 85) state.age = Math.round(age);
-      const rel = p.get('rel');
-      if (rel && I18N.de.relations[rel]) state.relation = rel;
-      const occ = p.get('occ');
-      if (occ && I18N.de.occasions[occ]) state.occasion = occ;
-      const bud = Number(p.get('bud'));
-      if (Number.isFinite(bud) && bud >= 10 && bud <= 200) state.budget = Math.round(bud / 5) * 5;
-      const hob = p.get('hob');
-      if (hob) {
+
+      const relMap = {
+        papa: { rel: 'parents', gender: 'm' },
+        vater: { rel: 'parents', gender: 'm' },
+        dad: { rel: 'parents', gender: 'm' },
+        mama: { rel: 'parents', gender: 'f' },
+        mutter: { rel: 'parents', gender: 'f' },
+        mom: { rel: 'parents', gender: 'f' },
+        eltern: { rel: 'parents' },
+        parents: { rel: 'parents' },
+        opa: { rel: 'grandparents', gender: 'm' },
+        oma: { rel: 'grandparents', gender: 'f' },
+        grosseltern: { rel: 'grandparents' },
+        grandparents: { rel: 'grandparents' },
+        kollege: { rel: 'colleague' },
+        kollegen: { rel: 'colleague' },
+        kollegin: { rel: 'colleague', gender: 'f' },
+        colleague: { rel: 'colleague' },
+        chef: { rel: 'colleague', gender: 'm' },
+        chefin: { rel: 'colleague', gender: 'f' },
+        partner: { rel: 'partner' },
+        partnerin: { rel: 'partner', gender: 'f' },
+        mann: { rel: 'partner', gender: 'm' },
+        frau: { rel: 'partner', gender: 'f' },
+        freund: { rel: 'friend' },
+        freunde: { rel: 'friend' },
+        freundin: { rel: 'friend', gender: 'f' },
+        friend: { rel: 'friend' },
+        geschwister: { rel: 'sibling' },
+        bruder: { rel: 'sibling', gender: 'm' },
+        schwester: { rel: 'sibling', gender: 'f' },
+        sibling: { rel: 'sibling' },
+        verwandte: { rel: 'relative' },
+        relative: { rel: 'relative' },
+        kind: { rel: 'child' },
+        junge: { rel: 'child', gender: 'm' },
+        maedchen: { rel: 'child', gender: 'f' },
+        child: { rel: 'child' }
+      };
+
+      const rawRel = norm(p.get('relation') || p.get('rel'));
+      if (rawRel && relMap[rawRel]) {
+        state.relation = relMap[rawRel].rel;
+        if (relMap[rawRel].gender) state.gender = relMap[rawRel].gender;
+        if (RELATION_DEFAULT_AGE[state.relation]) state.age = RELATION_DEFAULT_AGE[state.relation];
+      }
+
+      const genderMap = {
+        all: 'all', egal: 'all',
+        m: 'm', mann: 'm', junge: 'm', male: 'm', man: 'm',
+        f: 'f', frau: 'f', maedchen: 'f', female: 'f', woman: 'f'
+      };
+      const rawGender = norm(p.get('gender') || p.get('geschlecht'));
+      if (rawGender && genderMap[rawGender]) state.gender = genderMap[rawGender];
+
+      const ageParam = p.get('age') ?? p.get('alter');
+      if (ageParam !== null && ageParam !== '') {
+        const age = Number(ageParam);
+        if (Number.isFinite(age) && age >= 3 && age <= 85) {
+          state.age = Math.round(age);
+          ageManuallyChanged = true;
+        }
+      }
+
+      const occMap = {
+        birthday: 'birthday', geburtstag: 'birthday',
+        christmas: 'christmas', weihnachten: 'christmas', xmas: 'christmas',
+        newyear: 'newyear', silvester: 'newyear', neujahr: 'newyear',
+        wichteln: 'wichteln', secretsanta: 'wichteln',
+        wedding: 'wedding', hochzeit: 'wedding',
+        housewarming: 'housewarming', einzug: 'housewarming',
+        anniversary: 'anniversary', jahrestag: 'anniversary',
+        justbecause: 'justbecause', einfachso: 'justbecause'
+      };
+      const rawOcc = norm(p.get('occasion') || p.get('occ') || p.get('anlass'));
+      if (rawOcc && occMap[rawOcc]) state.occasion = occMap[rawOcc];
+
+      const budParam = p.get('budget') ?? p.get('bud');
+      if (budParam !== null && budParam !== '') {
+        const bud = Number(budParam);
+        if (Number.isFinite(bud) && bud >= 10 && bud <= 200) {
+          state.budget = Math.round(bud / 5) * 5;
+        }
+      }
+
+      const hobMap = {
+        auto: 'auto', cars: 'auto', autofahrer: 'auto',
+        tech: 'tech', technik: 'tech',
+        kitchen: 'kitchen', kueche: 'kitchen', 'küche': 'kitchen', kaffee: 'kitchen', coffee: 'kitchen',
+        grill: 'grill', bbq: 'grill', garten: 'grill',
+        sport: 'sport', sports: 'sport', fitness: 'sport',
+        gaming: 'gaming', gamer: 'gaming',
+        diy: 'diy', werkzeug: 'diy', heimwerker: 'diy',
+        cozy: 'cozy', wellness: 'cozy', spa: 'cozy',
+        travel: 'travel', reisen: 'travel',
+        pets: 'pets', tiere: 'pets', haustiere: 'pets',
+        humor: 'humor', spass: 'humor', 'spaß': 'humor', funny: 'humor'
+      };
+      const rawHob = p.get('hob') || p.get('hobbies') || p.get('hobby') || p.get('interessen');
+      if (rawHob) {
         state.hobbies.clear();
-        hob.split(',').forEach(h => {
-          if (I18N.de.hobbies[h]) state.hobbies.add(h);
+        rawHob.split(',').forEach(item => {
+          const mapped = hobMap[norm(item)];
+          if (mapped && I18N.de.hobbies[mapped]) state.hobbies.add(mapped);
         });
+      }
+
+      const rawHint = (p.get('hint') || p.get('prompt') || '').trim().slice(0, 160);
+      if (rawHint) {
+        state.prompt = rawHint;
+        $('main-hint').value = rawHint;
       }
     }
 
@@ -1794,7 +2013,19 @@
       return { minB, maxB };
     }
 
-    function buildAmazonUrl(query, minPrice, maxPrice) {
+    function isValidAsin(asin) {
+      return Boolean(asin && /^[A-Z0-9]{10}$/i.test(String(asin).trim()));
+    }
+
+    function buildAmazonUrl(query, minPrice, maxPrice, asin = '') {
+      const subtag = getUtmSubtag();
+
+      if (isValidAsin(asin)) {
+        const dpParams = new URLSearchParams({ tag: AFFILIATE_TAG });
+        if (subtag) dpParams.set('ascsubtag', subtag);
+        return `https://www.amazon.de/dp/${String(asin).trim().toUpperCase()}?${dpParams.toString()}`;
+      }
+
       const cleanQ = String(query || 'Geschenkidee').replace(/bestseller/gi, '').trim();
       const minNum = Number(minPrice) || 0;
       const maxNum = Number(maxPrice) || 0;
@@ -1816,7 +2047,30 @@
         rh: rhParts.join(','),
         tag: AFFILIATE_TAG
       });
+      if (subtag) params.set('ascsubtag', subtag);
       return `https://www.amazon.de/s?${params.toString()}`;
+    }
+
+    function trackAmazonClick(meta) {
+      try {
+        if (localStorage.getItem('ki_gf_notrack') === '1') return;
+        if (typeof window.va === 'function') {
+          window.va('event', {
+            name: 'amazon_click',
+            data: {
+              source: activeUtm.utm_source || 'direct',
+              medium: activeUtm.utm_medium || '',
+              campaign: activeUtm.utm_campaign || '',
+              content: activeUtm.utm_content || '',
+              gift: String(meta.title || '').slice(0, 60),
+              type: meta.asin ? 'dp' : 'search',
+              relation: state.relation,
+              occasion: state.occasion,
+              budget: state.budget
+            }
+          });
+        }
+      } catch {}
     }
 
     function makeSlug(text) {
@@ -1941,7 +2195,9 @@
       $('t-share-list').textContent = tr.shareList;
       $('t-clear').textContent = tr.clear;
       $('t-card-title').textContent = tr.cardTitle;
-      $('db-count-badge').textContent = tr.dbInfo(GIFTS_DB.length);
+      if (dbLoadedFromJson) {
+        $('db-count-badge').textContent = tr.dbInfo(GIFTS_DB.length);
+      }
 
       $('gender-group').innerHTML = Object.entries(tr.genders).map(([k, lbl]) =>
         `<button class="chip ${state.gender === k ? 'active' : ''}" data-gender="${k}">${lbl}</button>`
@@ -2003,6 +2259,23 @@
       return `${item.query || ''} ${tStr} ${rStr}`.toLowerCase();
     }
 
+    function isRomanticItem(item) {
+      const blob = getItemTextBlob(item);
+      return ROMANTIC_WORDS.some(w => blob.includes(w));
+    }
+
+    function adaptReasonForRelation(text) {
+      let out = String(text || '');
+      if (state.relation === 'partner') return out;
+      return out
+        .replace(/romantische(n|r|s)?\s+(Abend|Abende|Abenden|Dinner|Essen)/gi, 'gemütliche$1 $2')
+        .replace(/für\s+Paare/gi, 'für besondere Momente')
+        .replace(/zu\s+zweit/gi, 'in guter Gesellschaft')
+        .replace(/романтическ(их|ие|ого|ому|им|ую|ая)\s+(ужин|ужинов|ужины|вечер|вечеров|вечера)/gi, 'уютн$1 $2')
+        .replace(/для\s+романтических\s+вечеров/gi, 'для уютных вечеров')
+        .replace(/romantic\s+(dinner|dinners|evening|evenings|date\s*nights?)/gi, 'cozy $1');
+    }
+
     function matchesAntiFilter(item) {
       if (!state.anti.size) return false;
       const blob = getItemTextBlob(item);
@@ -2019,6 +2292,15 @@
       const parts = [];
       const base = String(extraPrompt || '').trim();
       if (base) parts.push(base);
+      if (state.hobbies.size > 0) {
+        const hobNames = Array.from(state.hobbies).map(h => I18N.de.hobbies[h]).filter(Boolean);
+        if (hobNames.length) {
+          parts.push(`Mindestens 3 von 5 Ideen müssen direkt zu den gewählten Interessen passen: ${hobNames.join(', ')}.`);
+        }
+      }
+      if (state.relation !== 'partner') {
+        parts.push('Bitte KEINE romantischen Formulierungen oder Paar-Klischees verwenden — Beschreibungen passend zur gewählten Beziehung formulieren.');
+      }
       if (state.anti.size > 0) {
         const rules = Array.from(state.anti).map(k => ANTI_RULES[k]?.ai).filter(Boolean);
         if (rules.length) parts.push(`Bitte STRIKT ausschließen: ${rules.join('; ')}.`);
@@ -2029,12 +2311,14 @@
     function scoreAndPickLocal(extraPrompt = '', count = 5, excludeIds = null) {
       const { minB, maxB } = getBudgetBounds();
       const isMinor = state.age < 18;
+      const avoidRomantic = state.relation !== 'partner';
       const tokens = `${state.prompt} ${extraPrompt}`.toLowerCase().split(/[\s,.;!?]+/).filter(w => w.length > 2);
 
       let pool = GIFTS_DB.filter(item => {
         if (excludeIds && excludeIds.has(item.id)) return false;
         if (isMinor && item.adultOnly) return false;
         if (matchesAntiFilter(item)) return false;
+        if (avoidRomantic && isRomanticItem(item)) return false;
         if (state.age < item.minAge - 2 || state.age > item.maxAge + 5) return false;
         if (state.gender !== 'all' && item.gender !== 'all' && item.gender !== state.gender) return false;
         return true;
@@ -2045,6 +2329,7 @@
           if (excludeIds && excludeIds.has(item.id)) return false;
           if (isMinor && item.adultOnly) return false;
           if (matchesAntiFilter(item)) return false;
+          if (avoidRomantic && isRomanticItem(item)) return false;
           return true;
         });
       }
@@ -2055,10 +2340,12 @@
 
       const scored = pool.map(item => {
         let score = 50;
-        if (item.price >= minB && item.price <= maxB) score += 32;
+        let hobbyMatched = 0;
+
+        if (item.price >= minB && item.price <= maxB) score += 30;
         else {
           const dist = Math.min(Math.abs(item.price - minB), Math.abs(item.price - maxB));
-          score += Math.max(0, 22 - dist * 0.6);
+          score += Math.max(0, 20 - dist * 0.6);
         }
         if (item.relations) {
           if (state.relation === 'relative') {
@@ -2067,34 +2354,62 @@
             score += 16;
           }
         }
-        if (item.occasions && item.occasions.includes(state.occasion)) score += 14;
-        if (state.hobbies.size > 0 && item.hobbies) {
-          let matched = 0;
-          state.hobbies.forEach(h => { if (item.hobbies.includes(h)) matched++; });
-          score += matched * 22;
+        if (item.occasions && item.occasions.includes(state.occasion)) score += 12;
+        if (state.hobbies.size > 0) {
+          if (item.hobbies) {
+            state.hobbies.forEach(h => { if (item.hobbies.includes(h)) hobbyMatched++; });
+          }
+          if (hobbyMatched > 0) score += hobbyMatched * 48;
+          else score -= 20;
         }
+        if (avoidRomantic && isRomanticItem(item)) score -= 80;
         if (tokens.length) {
           const blob = getItemTextBlob(item);
           tokens.forEach(tok => { if (blob.includes(tok)) score += 28; });
         }
         if (recentlyShown.has(item.id)) score -= 26;
-        score += Math.random() * 14;
-        return { item, score };
+        score += Math.random() * 10;
+        return { item, score, hobbyMatched };
       });
 
       scored.sort((a, b) => b.score - a.score);
-      const top = scored.slice(0, count);
+
+      let top;
+      if (state.hobbies.size > 0 && count >= 3) {
+        const hobbyMatches = scored.filter(x => x.hobbyMatched > 0);
+        const minHobby = Math.min(3, hobbyMatches.length);
+        const pickedIds = new Set();
+        top = [];
+        for (let i = 0; i < minHobby; i++) {
+          top.push(hobbyMatches[i]);
+          pickedIds.add(hobbyMatches[i].item.id);
+        }
+        for (const cand of scored) {
+          if (top.length >= count) break;
+          if (!pickedIds.has(cand.item.id)) {
+            top.push(cand);
+            pickedIds.add(cand.item.id);
+          }
+        }
+        top.sort((a, b) => b.score - a.score);
+      } else {
+        top = scored.slice(0, count);
+      }
+
       if (recentlyShown.size > 35) recentlyShown.clear();
       top.forEach(x => recentlyShown.add(x.item.id));
 
       return top.map((x, idx) => {
         const pct = Math.min(99, Math.max(82, Math.round(97 - idx * 2.5 - Math.random() * 2)));
+        const rawReason = x.item.reason[currentLang] || x.item.reason.de;
         return {
           id: x.item.id,
           emoji: x.item.emoji,
           title: x.item.title[currentLang] || x.item.title.de,
-          reason: x.item.reason[currentLang] || x.item.reason.de,
+          reason: adaptReasonForRelation(rawReason),
           query: x.item.query,
+          price: Number.isFinite(Number(x.item.price)) ? Number(x.item.price) : null,
+          asin: x.item.asin || '',
           matchPct: pct,
           isAi: false
         };
@@ -2109,9 +2424,38 @@
       targetEl.innerHTML = items.map((item, idx) => {
         const itemMin = item.minB || minB;
         const itemMax = item.maxB || maxB;
-        const amazonUrl = item.query ? buildAmazonUrl(item.query, itemMin, itemMax) : (item.url || buildAmazonUrl(item.title, itemMin, itemMax));
+        const hasAsin = isValidAsin(item.asin);
+        const searchQuery = item.query || item.title;
+        const amazonUrl = hasAsin
+          ? buildAmazonUrl(searchQuery, itemMin, itemMax, item.asin)
+          : (item.query ? buildAmazonUrl(item.query, itemMin, itemMax) : (item.url || buildAmazonUrl(item.title, itemMin, itemMax)));
+        const amzBtnText = hasAsin ? tr.amzProductBtn : tr.amzSearchBtn;
         const shareUrl = item.shareUrl || buildGiftShareUrl(item, itemMin, itemMax);
         const isFav = favIds.has(item.id);
+
+        let priceHtml = '';
+        const basePrice = Number(item.price);
+        if (Number.isFinite(basePrice) && basePrice > 0) {
+          const pLow = Math.max(5, Math.round(basePrice * 0.8));
+          const pHigh = Math.round(basePrice * 1.2);
+          const inBud = basePrice >= itemMin && basePrice <= itemMax;
+          priceHtml = `
+            <div class="price-hint">
+              <span class="price-pill">💶 ${escapeHtml(tr.priceRange(pLow, pHigh))}</span>
+              ${inBud ? `<span class="budget-ok">${escapeHtml(tr.inBudget)}</span>` : ''}
+              <span>${escapeHtml(tr.priceNote)}</span>
+            </div>
+          `;
+        } else {
+          priceHtml = `
+            <div class="price-hint">
+              <span class="price-pill">💶 ${escapeHtml(tr.budgetRange(itemMin, itemMax))}</span>
+              <span class="budget-ok">${escapeHtml(tr.inBudget)}</span>
+              <span>${escapeHtml(tr.priceNote)}</span>
+            </div>
+          `;
+        }
+
         const sharePayload = {
           title: `${item.emoji} ${item.title}`,
           text: `${item.emoji} ${item.title} (${itemMin}–${itemMax} €)\n${item.reason}`,
@@ -2123,10 +2467,16 @@
           title: item.title,
           reason: item.reason,
           query: item.query,
+          price: Number.isFinite(basePrice) && basePrice > 0 ? basePrice : null,
+          asin: hasAsin ? String(item.asin).trim().toUpperCase() : '',
           url: amazonUrl,
           shareUrl,
           minB: itemMin,
           maxB: itemMax
+        };
+        const trackPayload = {
+          title: item.title,
+          asin: hasAsin ? String(item.asin).trim().toUpperCase() : ''
         };
         return `
           <article class="gift-card">
@@ -2139,10 +2489,11 @@
                 </div>
                 <h3 class="gift-title">${escapeHtml(item.title)}</h3>
                 <p class="gift-reason">${escapeHtml(item.reason)}</p>
+                ${priceHtml}
               </div>
             </div>
             <div class="gift-actions">
-              <a class="amz-btn" href="${amazonUrl}" target="_blank" rel="noopener noreferrer sponsored">🛒 ${tr.amzBtn}</a>
+              <a class="amz-btn" href="${amazonUrl}" data-amz-track="${encodeURIComponent(JSON.stringify(trackPayload))}" target="_blank" rel="noopener noreferrer sponsored">🛒 ${escapeHtml(amzBtnText)}</a>
               <button class="act-btn" data-copy="${encodeURIComponent(shareUrl)}" title="Link kopieren">📋</button>
               <button class="act-btn ${isFav ? 'faved' : ''}" data-fav="${encodeURIComponent(JSON.stringify(favPayload))}" title="Merken">${isFav ? '❤️' : '🤍'}</button>
               <button class="act-btn" data-share="${encodeURIComponent(JSON.stringify(sharePayload))}" title="Teilen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
@@ -2270,6 +2621,7 @@
       if (!Array.isArray(data.items) || !data.items.length) throw new Error('Empty AI items');
       const formatted = data.items.map((it, idx) => ({
         ...it,
+        reason: adaptReasonForRelation(it.reason),
         matchPct: Math.max(90, 99 - idx * 2),
         isAi: true
       }));
@@ -2349,6 +2701,7 @@
       state.anti.forEach(a => tags.push({ txt: tr.antis[a], anti: true }));
       $('profile-bar').innerHTML = tags.map(x => `<span class="ptag ${x.anti ? 'anti-tag' : ''}">${escapeHtml(x.txt)}</span>`).join('');
       renderGiftCards(currentPicks, $('gift-list'), true);
+      revealPwaAfterSearch();
     }
 
     async function askLiveAI(refineOverride = '') {
@@ -2392,6 +2745,7 @@
         const data = await res.json();
         if (Array.isArray(data) && data.length > 0) {
           GIFTS_DB = data;
+          dbLoadedFromJson = true;
           $('db-count-badge').textContent = t().dbInfo(GIFTS_DB.length);
         }
       } catch {
@@ -2403,6 +2757,14 @@
     document.addEventListener('click', (e) => {
       if (!e.target.closest('.lang-wrap')) {
         $('lang-menu').classList.remove('open');
+      }
+
+      const amzLink = e.target.closest('[data-amz-track]');
+      if (amzLink) {
+        try {
+          trackAmazonClick(JSON.parse(decodeURIComponent(amzLink.dataset.amzTrack)));
+        } catch {}
+        return;
       }
 
       const langOpt = e.target.closest('[data-setlang]');
@@ -2418,10 +2780,22 @@
       if (gBtn) { state.gender = gBtn.dataset.gender; renderFormControls(); return; }
 
       const aBtn = e.target.closest('[data-age]');
-      if (aBtn) { state.age = Number(aBtn.dataset.age); updateAgeUI(); return; }
+      if (aBtn) {
+        state.age = Number(aBtn.dataset.age);
+        ageManuallyChanged = true;
+        updateAgeUI();
+        return;
+      }
 
       const rBtn = e.target.closest('[data-rel]');
-      if (rBtn) { state.relation = rBtn.dataset.rel; renderFormControls(); return; }
+      if (rBtn) {
+        state.relation = rBtn.dataset.rel;
+        if (!ageManuallyChanged) {
+          state.age = RELATION_DEFAULT_AGE[state.relation] || 30;
+        }
+        renderFormControls();
+        return;
+      }
 
       const oBtn = e.target.closest('[data-occ]');
       if (oBtn) { state.occasion = oBtn.dataset.occ; renderFormControls(); return; }
@@ -2531,7 +2905,11 @@
       if (e.target.classList.contains('overlay')) { e.target.classList.remove('open'); }
     });
 
-    $('age-slider').addEventListener('input', (e) => { state.age = Number(e.target.value); updateAgeUI(); });
+    $('age-slider').addEventListener('input', (e) => {
+      state.age = Number(e.target.value);
+      ageManuallyChanged = true;
+      updateAgeUI();
+    });
     $('bud-slider').addEventListener('input', (e) => { state.budget = Number(e.target.value); updateBudgetUI(); });
     $('btn-find-sticky').addEventListener('click', () => runThinkingAndShow(1800));
     $('btn-recalc').addEventListener('click', () => runThinkingAndShow(950));
@@ -2649,7 +3027,7 @@
       });
     })();
 
-    // PWA Install Button logic
+    // PWA Install Button logic (не мешает первому визиту)
     (function setupPwaInstall() {
       const wrap = $('pwa-install-wrap');
       const btn = $('pwa-install-btn');
@@ -2657,26 +3035,51 @@
       if (!wrap || !btn) return;
 
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      if (isStandalone || sessionStorage.getItem('pwaBannerDismissed') === '1') return;
+      const isDismissed = () => localStorage.getItem(PWA_DISMISSED_KEY) === '1';
+
+      let visits = Number(localStorage.getItem(VISITS_STORAGE_KEY) || '0');
+      if (!sessionStorage.getItem('ki_gf_visit_counted')) {
+        visits += 1;
+        localStorage.setItem(VISITS_STORAGE_KEY, String(visits));
+        sessionStorage.setItem('ki_gf_visit_counted', '1');
+      }
 
       let deferredPrompt = null;
-      wrap.classList.add('visible');
+      let searchCompleted = false;
+
+      function updateBannerVisibility() {
+        if (isStandalone || isDismissed()) {
+          wrap.classList.remove('visible');
+          return;
+        }
+        if (searchCompleted || visits >= 2) {
+          wrap.classList.add('visible');
+        }
+      }
+
+      revealPwaAfterSearch = () => {
+        searchCompleted = true;
+        updateBannerVisibility();
+      };
+
+      updateBannerVisibility();
 
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
-        wrap.classList.add('visible');
+        updateBannerVisibility();
       });
 
       window.addEventListener('appinstalled', () => {
         wrap.classList.remove('visible');
+        localStorage.setItem(PWA_DISMISSED_KEY, '1');
         deferredPrompt = null;
       });
 
       closeBtn?.addEventListener('click', (e) => {
         e.stopPropagation();
         wrap.classList.remove('visible');
-        sessionStorage.setItem('pwaBannerDismissed', '1');
+        localStorage.setItem(PWA_DISMISSED_KEY, '1');
       });
 
       btn.addEventListener('click', async () => {
@@ -2684,7 +3087,10 @@
         if (deferredPrompt) {
           deferredPrompt.prompt();
           const { outcome } = await deferredPrompt.userChoice;
-          if (outcome === 'accepted') wrap.classList.remove('visible');
+          if (outcome === 'accepted') {
+            wrap.classList.remove('visible');
+            localStorage.setItem(PWA_DISMISSED_KEY, '1');
+          }
           deferredPrompt = null;
           return;
         }
