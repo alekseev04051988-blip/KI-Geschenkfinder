@@ -947,6 +947,22 @@
       'für paare', 'свидани', 'для двоих', 'влюблён', 'влюблен', 'couples'
     ];
 
+    const HOBBY_CORE_WORDS = {
+      kitchen: ['kaffee', 'espresso', 'barista', 'kaffeemühle', 'french press', 'mokkakocher', 'milchaufschäumer', 'cappuccino', 'latte', 'bohne', 'coffee', 'кофе', 'эспрессо', 'бариста', 'кофеварк', 'кофемолк', 'капучин', 'турка', 'френч-пресс', 'aeropress', 'chemex', 'bialetti', 'siebträger'],
+      auto: ['auto', 'kfz', 'reifen', 'dashcam', 'kompressor', 'авто', 'машин', 'car'],
+      tech: ['usb', 'bluetooth', 'smart', 'akku', 'powerbank', 'ladegerät', 'gadget', 'led', 'техник', 'гаджет'],
+      grill: ['grill', 'bbq', 'smoker', 'garten', 'feuer', 'гриль', 'мангал', 'барбекю'],
+      sport: ['sport', 'fitness', 'training', 'yoga', 'hantel', 'lauf', 'спорт', 'фитнес', 'трениров'],
+      gaming: ['gaming', 'gamer', 'konsole', 'controller', 'headset', 'rgb', 'гейм', 'игр'],
+      diy: ['werkzeug', 'akku', 'schraub', 'multitool', 'diy', 'bohr', 'инструмент', 'мультитул'],
+      cozy: ['decke', 'kerze', 'tee', 'wärme', 'kissen', 'massage', 'уют', 'плед', 'свеч', 'массаж'],
+      travel: ['reise', 'koffer', 'rucksack', 'packing', 'travel', 'путешеств', 'чемодан', 'рюкзак'],
+      pets: ['hund', 'katze', 'haustier', 'tier', 'собак', 'кош', 'питом'],
+      humor: ['lustig', 'witz', 'humor', 'spaß', 'funny', 'юмор', 'смешн', 'прикол']
+    };
+
+    const SWEETS_WORDS = ['schoko', 'praline', 'trüffel', 'marzipan', 'lebkuchen', 'süß', 'bonbon', 'шоколад', 'конфет', 'пралин', 'слад'];
+
     localStorage.removeItem('ki_gf_theme');
 
     function detectInitialLang() {
@@ -1262,7 +1278,7 @@
         amzBtn: 'Varianten auf Amazon.de ansehen *',
         priceRange: (a, b) => `ca. ${a}–${b} €`,
         budgetRange: (a, b) => `Dein Budget: ${a}–${b} €`,
-        priceNote: 'Aktueller Preis auf Amazon.de',
+        priceNote: 'Richtwert · Aktueller Preis auf Amazon.de',
         match: (p) => `${p}% Match`,
         aiTag: 'Live-KI ✨',
         replaceBtn: '🔄 Andere Idee',
@@ -1327,7 +1343,7 @@
         amzBtn: 'View options on Amazon.de *',
         priceRange: (a, b) => `approx. €${a}–€${b}`,
         budgetRange: (a, b) => `Your budget: €${a}–€${b}`,
-        priceNote: 'Current price on Amazon.de',
+        priceNote: 'Estimate · Current price on Amazon.de',
         match: (p) => `${p}% Match`,
         aiTag: 'Live AI ✨',
         replaceBtn: '🔄 Swap idea',
@@ -1392,7 +1408,7 @@
         amzBtn: 'Смотреть варианты на Amazon.de *',
         priceRange: (a, b) => `ок. ${a}–${b} €`,
         budgetRange: (a, b) => `Твой бюджет: ${a}–${b} €`,
-        priceNote: 'Актуальная цена на Amazon.de',
+        priceNote: 'Ориентир · Актуальная цена на Amazon.de',
         match: (p) => `Совпадение ${p}%`,
         aiTag: 'Живой ИИ ✨',
         replaceBtn: '🔄 Заменить',
@@ -1457,7 +1473,7 @@
         amzBtn: 'Amazon.de\'de seçenekleri gör *',
         priceRange: (a, b) => `yakl. ${a}–${b} €`,
         budgetRange: (a, b) => `Bütçen: ${a}–${b} €`,
-        priceNote: 'Güncel fiyat Amazon.de\'de',
+        priceNote: 'Tahmini · Güncel fiyat Amazon.de\'de',
         match: (p) => `%${p} Uyum`,
         aiTag: 'Canlı YZ ✨',
         replaceBtn: '🔄 Değiştir',
@@ -1522,7 +1538,7 @@
         amzBtn: 'عرض الخيارات على Amazon.de *',
         priceRange: (a, b) => `تقريباً ${a}–${b} €`,
         budgetRange: (a, b) => `ميزانيتك: ${a}–${b} €`,
-        priceNote: 'السعر الحالي على Amazon.de',
+        priceNote: 'تقديري · السعر الحالي على Amazon.de',
         match: (p) => `توافق ${p}%`,
         aiTag: 'ذكاء اصطناعي ✨',
         replaceBtn: '🔄 استبدال',
@@ -1587,7 +1603,7 @@
         amzBtn: 'Zobacz warianty na Amazon.de *',
         priceRange: (a, b) => `ok. ${a}–${b} €`,
         budgetRange: (a, b) => `Twój budżet: ${a}–${b} €`,
-        priceNote: 'Aktualna cena na Amazon.de',
+        priceNote: 'Orientacyjnie · Aktualna cena na Amazon.de',
         match: (p) => `${p}% dopasowania`,
         aiTag: 'Live AI ✨',
         replaceBtn: '🔄 Zmień',
@@ -1652,7 +1668,7 @@
         amzBtn: 'Дивитись варіанти на Amazon.de *',
         priceRange: (a, b) => `бл. ${a}–${b} €`,
         budgetRange: (a, b) => `Твій бюджет: ${a}–${b} €`,
-        priceNote: 'Актуальна ціна на Amazon.de',
+        priceNote: 'Орієнтир · Актуальна ціна на Amazon.de',
         match: (p) => `Збіг ${p}%`,
         aiTag: 'Живий ШІ ✨',
         replaceBtn: '🔄 Замінити',
@@ -1717,7 +1733,7 @@
         amzBtn: 'Vezi variante pe Amazon.de *',
         priceRange: (a, b) => `cca. ${a}–${b} €`,
         budgetRange: (a, b) => `Bugetul tău: ${a}–${b} €`,
-        priceNote: 'Prețul actual pe Amazon.de',
+        priceNote: 'Estimativ · Prețul actual pe Amazon.de',
         match: (p) => `${p}% Potrivire`,
         aiTag: 'Live AI ✨',
         replaceBtn: '🔄 Înlocuiește',
@@ -1782,7 +1798,7 @@
         amzBtn: 'Vedi varianti su Amazon.de *',
         priceRange: (a, b) => `ca. ${a}–${b} €`,
         budgetRange: (a, b) => `Il tuo budget: ${a}–${b} €`,
-        priceNote: 'Prezzo attuale su Amazon.de',
+        priceNote: 'Indicativo · Prezzo attuale su Amazon.de',
         match: (p) => `${p}% Match`,
         aiTag: 'Live IA ✨',
         replaceBtn: '🔄 Cambia',
@@ -1852,19 +1868,16 @@
 
     function buildAmazonUrl(query, minPrice, maxPrice) {
       const cleanQ = String(query || 'Geschenkidee').replace(/bestseller/gi, '').trim();
-      const minNum = Number(minPrice) || 0;
-      const maxNum = Number(maxPrice) || 0;
+      const minNum = Math.max(0, Math.round(Number(minPrice) || 0));
+      const maxNum = Math.max(0, Math.round(Number(maxPrice) || 0));
       const rhParts = ['p_72:419117031'];
 
-      if (maxNum > 0) {
-        const maxCents = Math.round(maxNum * 100);
-        const avgBudget = minNum > 0 ? (minNum + maxNum) / 2 : maxNum;
-        if (avgBudget > 50 && minNum >= 20) {
-          const softMinCents = Math.round(Math.max(10, Math.round(minNum * 0.4)) * 100);
-          rhParts.push(`p_36:${softMinCents}-${maxCents}`);
-        } else {
-          rhParts.push(`p_36:-${maxCents}`);
-        }
+      if (minNum > 0 && maxNum >= minNum) {
+        rhParts.push(`p_36:${minNum * 100}-${maxNum * 100}`);
+      } else if (maxNum > 0) {
+        rhParts.push(`p_36:-${maxNum * 100}`);
+      } else if (minNum > 0) {
+        rhParts.push(`p_36:${minNum * 100}-`);
       }
 
       const params = new URLSearchParams({
@@ -2064,6 +2077,15 @@
       return ROMANTIC_WORDS.some(w => blob.includes(w));
     }
 
+    function countCoreHobbyMatches(blob) {
+      let count = 0;
+      state.hobbies.forEach(h => {
+        const words = HOBBY_CORE_WORDS[h];
+        if (words && words.some(w => blob.includes(w))) count++;
+      });
+      return count;
+    }
+
     function adaptReasonForRelation(text) {
       const out = String(text || '');
       if (state.relation === 'partner') return out;
@@ -2095,7 +2117,7 @@
       if (state.hobbies.size > 0) {
         const hobNames = Array.from(state.hobbies).map(h => I18N.de.hobbies[h]).filter(Boolean);
         if (hobNames.length) {
-          parts.push(`Mindestens 3 von 5 Ideen müssen direkt zu den gewählten Interessen passen: ${hobNames.join(', ')}.`);
+          parts.push(`Mindestens 3 von 5 Ideen (und mindestens eine der ersten 2 Positionen) müssen direkt zu den gewählten Interessen passen: ${hobNames.join(', ')}.`);
         }
       }
       if (state.relation !== 'partner') {
@@ -2114,7 +2136,7 @@
       const avoidRomantic = state.relation !== 'partner';
       const tokens = `${state.prompt} ${extraPrompt}`.toLowerCase().split(/[\s,.;!?]+/).filter(w => w.length > 2);
 
-      let pool = GIFTS_DB.filter(item => {
+      const baseFilter = (item) => {
         if (excludeIds && excludeIds.has(item.id)) return false;
         if (isMinor && item.adultOnly) return false;
         if (matchesAntiFilter(item)) return false;
@@ -2122,7 +2144,13 @@
         if (state.age < item.minAge - 2 || state.age > item.maxAge + 5) return false;
         if (state.gender !== 'all' && item.gender !== 'all' && item.gender !== state.gender) return false;
         return true;
-      });
+      };
+
+      let pool = GIFTS_DB.filter(item => baseFilter(item) && (!Number.isFinite(Number(item.price)) || Number(item.price) <= maxB));
+
+      if (pool.length < count) {
+        pool = GIFTS_DB.filter(baseFilter);
+      }
 
       if (pool.length < count) {
         pool = GIFTS_DB.filter(item => {
@@ -2141,12 +2169,18 @@
       const scored = pool.map(item => {
         let score = 50;
         let hobbyMatched = 0;
+        const blob = getItemTextBlob(item);
+        const coreMatched = state.hobbies.size > 0 ? countCoreHobbyMatches(blob) : 0;
 
-        if (item.price >= minB && item.price <= maxB) score += 30;
-        else {
+        if (item.price >= minB && item.price <= maxB) {
+          score += 30;
+          if (Math.round(item.price * 1.2) <= maxB) score += 6;
+        } else {
           const dist = Math.min(Math.abs(item.price - minB), Math.abs(item.price - maxB));
-          score += Math.max(0, 20 - dist * 0.6);
+          score += Math.max(0, 18 - dist * 0.8);
+          if (item.price > maxB) score -= 18;
         }
+
         if (item.relations) {
           if (state.relation === 'relative') {
             if (item.relations.some(r => ['relative', 'parents', 'sibling', 'grandparents'].includes(r))) score += 16;
@@ -2155,35 +2189,53 @@
           }
         }
         if (item.occasions && item.occasions.includes(state.occasion)) score += 12;
+
         if (state.hobbies.size > 0) {
           if (item.hobbies) {
             state.hobbies.forEach(h => { if (item.hobbies.includes(h)) hobbyMatched++; });
           }
           if (hobbyMatched > 0) score += hobbyMatched * 48;
           else score -= 20;
+
+          if (coreMatched > 0) score += coreMatched * 24;
+
+          if (state.hobbies.has('kitchen') && coreMatched === 0 && SWEETS_WORDS.some(w => blob.includes(w))) {
+            score -= 28;
+          }
         }
+
         if (avoidRomantic && isRomanticItem(item)) score -= 80;
         if (tokens.length) {
-          const blob = getItemTextBlob(item);
           tokens.forEach(tok => { if (blob.includes(tok)) score += 28; });
         }
         if (recentlyShown.has(item.id)) score -= 26;
-        score += Math.random() * 10;
-        return { item, score, hobbyMatched };
+        score += Math.random() * 8;
+        return { item, score, hobbyMatched, coreMatched };
       });
 
       scored.sort((a, b) => b.score - a.score);
 
       let top;
       if (state.hobbies.size > 0 && count >= 3) {
+        const coreMatches = scored.filter(x => x.coreMatched > 0);
         const hobbyMatches = scored.filter(x => x.hobbyMatched > 0);
-        const minHobby = Math.min(3, hobbyMatches.length);
         const pickedIds = new Set();
         top = [];
-        for (let i = 0; i < minHobby; i++) {
-          top.push(hobbyMatches[i]);
-          pickedIds.add(hobbyMatches[i].item.id);
+
+        const minCore = Math.min(2, coreMatches.length);
+        for (let i = 0; i < minCore; i++) {
+          top.push(coreMatches[i]);
+          pickedIds.add(coreMatches[i].item.id);
         }
+
+        for (const cand of hobbyMatches) {
+          if (top.length >= Math.min(3, hobbyMatches.length)) break;
+          if (!pickedIds.has(cand.item.id)) {
+            top.push(cand);
+            pickedIds.add(cand.item.id);
+          }
+        }
+
         for (const cand of scored) {
           if (top.length >= count) break;
           if (!pickedIds.has(cand.item.id)) {
@@ -2191,7 +2243,24 @@
             pickedIds.add(cand.item.id);
           }
         }
+
         top.sort((a, b) => b.score - a.score);
+
+        // Гарантия: минимум одна профильная идея в топ-2 (индекс 0 или 1)
+        const hasCoreInTop2 = top.slice(0, 2).some(x => x.coreMatched > 0);
+        if (!hasCoreInTop2) {
+          const coreIdx = top.findIndex(x => x.coreMatched > 0);
+          if (coreIdx >= 2) {
+            const [picked] = top.splice(coreIdx, 1);
+            top.unshift(picked);
+          } else if (!top.slice(0, 2).some(x => x.hobbyMatched > 0)) {
+            const hobIdx = top.findIndex(x => x.hobbyMatched > 0);
+            if (hobIdx >= 2) {
+              const [picked] = top.splice(hobIdx, 1);
+              top.unshift(picked);
+            }
+          }
+        }
       } else {
         top = scored.slice(0, count);
       }
@@ -2229,9 +2298,16 @@
         const basePrice = Number(item.price);
         let priceLabel = '';
         if (Number.isFinite(basePrice) && basePrice > 0) {
-          const pLow = Math.max(5, Math.round(basePrice * 0.8));
-          const pHigh = Math.round(basePrice * 1.2);
-          priceLabel = tr.priceRange(pLow, pHigh);
+          let pLow = Math.max(itemMin, Math.round(basePrice * 0.8));
+          let pHigh = Math.min(itemMax, Math.round(basePrice * 1.2));
+          if (pLow > pHigh) {
+            priceLabel = tr.budgetRange(itemMin, itemMax);
+          } else {
+            if (pLow === pHigh) {
+              pLow = Math.max(itemMin, pHigh - Math.max(2, Math.round((itemMax - itemMin) * 0.25)));
+            }
+            priceLabel = tr.priceRange(pLow, pHigh);
+          }
         } else {
           priceLabel = tr.budgetRange(itemMin, itemMax);
         }
